@@ -1,0 +1,1880 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2563EB;--blue-light:#EFF6FF;--blue-dark:#1E40AF;
+  --green:#059669;--green-light:#ECFDF5;
+  --red:#DC2626;--red-light:#FEF2F2;
+  --amber:#D97706;--amber-light:#FFFBEB;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --gray:#6B7280;--gray-light:#F9FAFB;--gray-200:#E5E7EB;--gray-800:#1F2937;
+  --sidebar-w:220px;
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+body{font-family:var(--font);font-size:14px;color:var(--gray-800);background:var(--gray-light);min-height:100vh}
+button{cursor:pointer;font-family:var(--font);border:none;outline:none}
+input,select,textarea{font-family:var(--font);font-size:14px;border:1px solid var(--gray-200);border-radius:8px;padding:8px 12px;width:100%;background:#fff;color:var(--gray-800)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1E40AF 0%,#2563EB 50%,#3B82F6 100%)}
+.auth-card{background:#fff;border-radius:16px;padding:40px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.auth-logo-icon{width:40px;height:40px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700}
+.auth-logo-text{font-size:22px;font-weight:700;color:var(--blue-dark)}
+.auth-title{font-size:20px;font-weight:600;margin-bottom:6px}
+.auth-sub{color:var(--gray);margin-bottom:24px;font-size:13px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--gray);margin-bottom:4px;display:block}
+.btn-primary{background:var(--blue);color:#fff;border-radius:10px;padding:12px;width:100%;font-size:15px;font-weight:600;transition:background .2s}
+.btn-primary:hover{background:var(--blue-dark)}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.role-btn{padding:10px 8px;border-radius:8px;background:var(--gray-light);border:2px solid transparent;font-size:12px;font-weight:500;text-align:center;transition:all .15s;color:var(--gray-800)}
+.role-btn:hover,.role-btn.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.role-btn small{display:block;color:var(--gray);font-size:10px;margin-top:2px}
+
+/* MAIN APP */
+#main-app{display:none;height:100vh;overflow:hidden;flex-direction:row}
+#main-app.show{display:flex}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--gray-200);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--gray-200)}
+.sidebar-logo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--blue-dark)}
+.sidebar-logo-icon{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.sidebar-user{padding:12px 16px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.user-info{overflow:hidden}
+.user-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--gray);white-space:nowrap}
+.sidebar-nav{flex:1;padding:8px}
+.nav-section{font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.08em;padding:8px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .15s;color:var(--gray-800);font-size:13px;font-weight:500;margin-bottom:2px}
+.nav-item:hover{background:var(--gray-light)}
+.nav-item.active{background:var(--blue-light);color:var(--blue)}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;font-weight:600}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--gray-200)}
+.logout-btn{display:flex;align-items:center;gap:8px;color:var(--gray);font-size:13px;cursor:pointer;padding:8px;border-radius:8px;transition:all .15s}
+.logout-btn:hover{background:var(--red-light);color:var(--red)}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--gray-200);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:18px;font-weight:700}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.topbar-search{display:flex;align-items:center;background:var(--gray-light);border-radius:8px;padding:6px 12px;gap:8px;border:1px solid var(--gray-200)}
+.topbar-search input{background:transparent;border:none;font-size:13px;width:180px}
+.topbar-search input:focus{outline:none;border:none}
+.notif-btn{width:36px;height:36px;border-radius:8px;background:var(--gray-light);border:1px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff}
+.page{padding:20px 24px;flex:1}
+
+/* CARDS & STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;border:1px solid var(--gray-200)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat-value{font-size:24px;font-weight:700;margin-bottom:2px}
+.stat-label{font-size:12px;color:var(--gray)}
+.stat-trend{font-size:11px;margin-top:4px}
+.trend-up{color:var(--green)}
+.trend-down{color:var(--red)}
+
+/* TABLES */
+.card{background:#fff;border-radius:12px;border:1px solid var(--gray-200);overflow:hidden;margin-bottom:16px}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600}
+.card-body{padding:16px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--gray-200)}
+td{padding:10px 12px;border-bottom:1px solid var(--gray-200)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gray-light)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-gray{background:var(--gray-light);color:var(--gray)}
+.btn-sm{padding:5px 10px;border-radius:6px;font-size:12px;font-weight:500}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-dark)}
+.btn-outline{background:#fff;border:1px solid var(--gray-200);color:var(--gray-800)}
+.btn-outline:hover{background:var(--gray-light)}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.action-btns{display:flex;gap:6px}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+
+/* AI PANEL */
+.ai-panel{background:linear-gradient(135deg,var(--purple-light),#fff);border:1px solid #DDD6FE;border-radius:12px;padding:16px;margin-bottom:16px}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ai-icon{width:28px;height:28px;background:var(--purple);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.ai-title{font-size:14px;font-weight:600;color:var(--purple)}
+.ai-message{font-size:13px;color:var(--gray-800);line-height:1.6;background:#fff;border-radius:8px;padding:12px;border:1px solid #DDD6FE;margin-bottom:8px}
+.ai-input-area{display:flex;gap:8px}
+.ai-input{flex:1;padding:8px 12px;border-radius:8px;border:1px solid #DDD6FE;font-size:13px}
+.ai-submit{background:var(--purple);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500}
+.ai-submit:hover{background:#6D28D9}
+.ai-loading{display:none;color:var(--gray);font-size:12px;font-style:italic;margin:6px 0}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:24px;width:520px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--gray-light);border:none;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.modal-body{display:flex;flex-direction:column;gap:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--gray-200);border-radius:10px;padding:4px;margin-bottom:16px}
+.tab{flex:1;padding:8px;border-radius:7px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--gray)}
+.tab.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+
+/* ALERTS */
+.alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;font-size:13px}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-blue{background:var(--blue-light);color:var(--blue-dark);border:1px solid #BFDBFE}
+.alert-amber{background:var(--amber-light);color:#92400E;border:1px solid #FDE68A}
+.alert-red{background:var(--red-light);color:#991B1B;border:1px solid #FECACA}
+.alert-green{background:var(--green-light);color:#065F46;border:1px solid #A7F3D0}
+
+/* VITALS */
+.vitals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vital-card{background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:12px;text-align:center}
+.vital-icon{font-size:20px;margin-bottom:4px}
+.vital-value{font-size:18px;font-weight:700;color:var(--blue)}
+.vital-label{font-size:11px;color:var(--gray)}
+.vital-status{font-size:11px;font-weight:500;margin-top:2px}
+
+/* TIMELINE */
+.timeline{list-style:none}
+.timeline-item{display:flex;gap:12px;margin-bottom:16px}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
+.timeline-dot.green{background:var(--green)}
+.timeline-dot.amber{background:var(--amber)}
+.timeline-dot.red{background:var(--red)}
+.timeline-content{flex:1}
+.timeline-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.timeline-meta{font-size:11px;color:var(--gray)}
+
+/* BEDS */
+.beds-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.bed-cell{border-radius:8px;padding:8px;text-align:center;border:1.5px solid;font-size:11px;font-weight:500;cursor:pointer;transition:transform .1s}
+.bed-cell:hover{transform:scale(1.05)}
+.bed-free{background:var(--green-light);border-color:#6EE7B7;color:var(--green)}
+.bed-occ{background:var(--red-light);border-color:#FCA5A5;color:var(--red)}
+.bed-res{background:var(--amber-light);border-color:#FCD34D;color:var(--amber)}
+.bed-hs{background:var(--gray-light);border-color:var(--gray-200);color:var(--gray)}
+
+/* STOCK BARS */
+.stock-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.stock-name{width:120px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stock-bar{flex:1;height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden}
+.stock-fill{height:100%;border-radius:4px;transition:width .5s}
+.stock-pct{font-size:12px;color:var(--gray);width:32px;text-align:right}
+
+/* NOTIFICATIONS */
+.notif-list{list-style:none}
+.notif-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-200)}
+.notif-item:last-child{border-bottom:none}
+.notif-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.notif-text{font-size:12px;color:var(--gray-800);line-height:1.5}
+.notif-time{font-size:11px;color:var(--gray);margin-top:2px}
+
+/* CHARTS (CSS only) */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.bar{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-width:20px;transition:height .5s;position:relative}
+.bar:hover::after{content:attr(data-val);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--gray-800);color:#fff;padding:2px 5px;border-radius:4px;white-space:nowrap}
+.bar-labels{display:flex;gap:6px;margin-top:4px}
+.bar-label{flex:1;text-align:center;font-size:10px;color:var(--gray)}
+
+/* MINI CALENDAR */
+.mini-cal{background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:12px}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600}
+.cal-btn{background:none;border:none;color:var(--gray);cursor:pointer;padding:2px 6px;border-radius:4px}
+.cal-btn:hover{background:var(--gray-light)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day-name{text-align:center;font-size:10px;color:var(--gray);padding:4px 0;font-weight:600}
+.cal-day{text-align:center;font-size:12px;padding:4px 2px;border-radius:4px;cursor:pointer}
+.cal-day:hover{background:var(--blue-light);color:var(--blue)}
+.cal-day.today{background:var(--blue);color:#fff;font-weight:700}
+.cal-day.has-appt{font-weight:600;color:var(--blue);text-decoration:underline}
+.cal-day.empty{color:transparent}
+
+/* PATIENT CARD */
+.patient-card{background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:14px;display:flex;gap:12px;margin-bottom:10px;cursor:pointer;transition:all .15s}
+.patient-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(37,99,235,0.1)}
+.patient-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.patient-info{flex:1}
+.patient-name{font-size:14px;font-weight:600}
+.patient-meta{font-size:12px;color:var(--gray);margin-top:2px}
+.patient-status{margin-left:auto}
+
+/* PRESCRIPTION FORM */
+.rx-item{display:flex;gap:8px;align-items:flex-start;background:var(--gray-light);border-radius:8px;padding:10px;margin-bottom:8px}
+.rx-remove{background:none;border:none;color:var(--red);font-size:16px;cursor:pointer;padding:0;line-height:1}
+
+/* INVOICE */
+.invoice-line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--gray-200);font-size:13px}
+.invoice-total{display:flex;justify-content:space-between;padding:10px 0;font-size:15px;font-weight:700}
+
+/* RESPONSIVE UTILITY */
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}.text-sm{font-size:12px}.text-xs{font-size:11px}.text-gray{color:var(--gray)}.font-bold{font-weight:700}.font-medium{font-weight:500}.w-full{width:100%}.hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">M</div>
+      <div class="auth-logo-text">MEDISYNC</div>
+    </div>
+    <div class="auth-title">Connexion au système</div>
+    <div class="auth-sub">Sélectionnez votre rôle puis connectez-vous</div>
+    <div class="form-group">
+      <div class="form-label">Choisir un rôle de démonstration</div>
+      <div class="role-grid" id="role-grid"></div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Email</div>
+      <input type="email" id="email-input" placeholder="prenom.nom@clinique.tn" value="admin@clinique.tn"/>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Mot de passe</div>
+      <input type="password" id="pw-input" value="••••••••"/>
+    </div>
+    <button class="btn-primary" onclick="login()">Se connecter</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">M</div>
+        MEDISYNC
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Administrateur</div>
+        <div class="user-role" id="user-role">AdminClinique</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="logout-btn" onclick="logout()">🚪 <span>Déconnexion</span></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Tableau de bord</div>
+      <div class="topbar-actions">
+        <div class="topbar-search">
+          <span>🔍</span><input placeholder="Rechercher patient, RDV..." id="global-search"/>
+        </div>
+        <button class="notif-btn" onclick="showNotifications()">🔔<div class="notif-dot"></div></button>
+      </div>
+    </div>
+    <div class="page" id="page-content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const ROLES = [
+  {id:'superadmin',label:'SuperAdmin',icon:'👑',email:'super@clinique.tn'},
+  {id:'admin',label:'Admin Clinique',icon:'🏥',email:'admin@clinique.tn'},
+  {id:'medecin',label:'Médecin',icon:'👨‍⚕️',email:'dr.ali@clinique.tn'},
+  {id:'infirmier',label:'Infirmier(e)',icon:'💉',email:'inf.rania@clinique.tn'},
+  {id:'laborantin',label:'Laborantin',icon:'🧪',email:'labo@clinique.tn'},
+  {id:'radiologue',label:'Radiologue',icon:'🔬',email:'radio@clinique.tn'},
+  {id:'pharmacien',label:'Pharmacien',icon:'💊',email:'pharma@clinique.tn'},
+  {id:'comptable',label:'Comptable',icon:'💰',email:'compta@clinique.tn'},
+  {id:'receptionniste',label:'Réceptionniste',icon:'📋',email:'recep@clinique.tn'},
+  {id:'patient',label:'Patient',icon:'🙋',email:'patient@mail.tn'},
+];
+
+const PATIENTS = [
+  {id:'CLIN-2025-00001',name:'Mohamed Ben Ali',age:45,gender:'M',blood:'A+',phone:'+216 55 123 456',insurance:'CNAM',status:'consulté',last:'10/05/2025',diag:'Diabète T2'},
+  {id:'CLIN-2025-00002',name:'Fatma Trabelsi',age:32,gender:'F',blood:'O+',phone:'+216 22 987 654',insurance:'Groupama',status:'hospitalisé',last:'09/05/2025',diag:'Pneumonie'},
+  {id:'CLIN-2025-00003',name:'Karim Mansour',age:58,gender:'M',blood:'B-',phone:'+216 98 456 789',insurance:'Aucune',status:'rdv prévu',last:'08/05/2025',diag:'HTA'},
+  {id:'CLIN-2025-00004',name:'Amira Saidi',age:28,gender:'F',blood:'AB+',phone:'+216 71 234 567',insurance:'Star',status:'sorti',last:'07/05/2025',diag:'Migraine'},
+  {id:'CLIN-2025-00005',name:'Hedi Bouzid',age:67,gender:'M',blood:'A-',phone:'+216 55 678 901',insurance:'CNAM',status:'consulté',last:'10/05/2025',diag:'Insuffisance card.'},
+];
+
+const APPOINTMENTS = [
+  {time:'08:30',patient:'Mohamed Ben Ali',motif:'Contrôle glycémie',medecin:'Dr. Ali Hamdi',status:'confirmé',salle:'S101'},
+  {time:'09:00',patient:'Amira Saidi',motif:'Suivi migraine',medecin:'Dr. Ali Hamdi',status:'en attente',salle:'S101'},
+  {time:'09:30',patient:'Karim Mansour',motif:'Tension artérielle',medecin:'Dr. Ali Hamdi',status:'confirmé',salle:'S101'},
+  {time:'10:00',patient:'Sonia Bouaziz',motif:'Consultation générale',medecin:'Dr. Leila Ben',status:'confirmé',salle:'S102'},
+  {time:'10:30',patient:'Youssef Chargui',motif:'Résultats labo',medecin:'Dr. Ali Hamdi',status:'annulé',salle:'S101'},
+  {time:'11:00',patient:'Nadia Dridi',motif:'Vaccin grippe',medecin:'Dr. Leila Ben',status:'confirmé',salle:'S102'},
+];
+
+const DRUGS = [
+  {name:'Metformine 500mg',stock:234,max:300,alert:50,expiry:'2026-03'},
+  {name:'Amoxicilline 1g',stock:12,max:150,alert:50,expiry:'2025-08'},
+  {name:'Ibuprofène 400mg',stock:180,max:200,alert:40,expiry:'2025-12'},
+  {name:'Paracétamol 1g',stock:38,max:200,alert:40,expiry:'2026-01'},
+  {name:'Oméprazole 20mg',stock:95,max:120,alert:30,expiry:'2026-06'},
+  {name:'Amlodipine 5mg',stock:7,max:100,alert:20,expiry:'2025-09'},
+];
+
+const LAB_RESULTS = [
+  {patient:'Mohamed Ben Ali',exam:'Glycémie à jeun',result:'8.2 mmol/L',ref:'3.9-5.5',status:'anormal',date:'10/05/2025',validated:true},
+  {patient:'Fatma Trabelsi',exam:'NFS complète',result:'Dans les normes',ref:'—',status:'normal',date:'09/05/2025',validated:true},
+  {patient:'Karim Mansour',exam:'Créatinine',result:'112 µmol/L',ref:'62-106',status:'anormal',date:'09/05/2025',validated:false},
+  {patient:'Amira Saidi',exam:'TSH',result:'2.4 mUI/L',ref:'0.4-4.0',status:'normal',date:'08/05/2025',validated:true},
+  {patient:'Hedi Bouzid',exam:'Troponine I',result:'52 ng/L',ref:'<14',status:'critique',date:'10/05/2025',validated:false},
+];
+
+const BEDS = [];
+for(let i=1;i<=30;i++){
+  const r=Math.random();
+  BEDS.push({id:i,status:r<0.5?'libre':r<0.75?'occupé':r<0.9?'réservé':'hors service',patient:r>=0.5&&r<0.75?PATIENTS[i%5].name:null});
+}
+
+const INVOICES = [
+  {id:'FAC-2025-001',patient:'Mohamed Ben Ali',date:'10/05/2025',total:'245 DT',paid:'245 DT',status:'payé',mode:'CB'},
+  {id:'FAC-2025-002',patient:'Fatma Trabelsi',date:'09/05/2025',total:'1800 DT',paid:'900 DT',status:'partiel',mode:'CNAM'},
+  {id:'FAC-2025-003',patient:'Karim Mansour',date:'08/05/2025',total:'150 DT',paid:'0 DT',status:'impayé',mode:'—'},
+  {id:'FAC-2025-004',patient:'Amira Saidi',date:'07/05/2025',total:'320 DT',paid:'320 DT',status:'payé',mode:'Espèces'},
+  {id:'FAC-2025-005',patient:'Hedi Bouzid',date:'10/05/2025',total:'4500 DT',paid:'0 DT',status:'impayé',mode:'—'},
+];
+
+const STAFF = [
+  {name:'Dr. Ali Hamdi',role:'Médecin',service:'Médecine générale',status:'présent',hire:'2019-03-15'},
+  {name:'Dr. Leila Ben Youssef',role:'Médecin',service:'Cardiologie',status:'présent',hire:'2017-09-01'},
+  {name:'Rania Ferchichi',role:'Infirmière',service:'Soins intensifs',status:'présent',hire:'2021-06-10'},
+  {name:'Tarek Gammoudi',role:'Laborantin',service:'Laboratoire',status:'congé',hire:'2020-01-15'},
+  {name:'Sonia Meddeb',role:'Pharmacienne',service:'Pharmacie',status:'présent',hire:'2018-11-20'},
+  {name:'Omar Ben Slama',role:'Radiologue',service:'Imagerie',status:'présent',hire:'2022-03-07'},
+];
+
+const RADIOLOGY = [
+  {patient:'Mohamed Ben Ali',exam:'Radiographie thorax',date:'10/05/2025',status:'rendu',report:'Pas d\'anomalie visible',ai:'Normal'},
+  {patient:'Fatma Trabelsi',exam:'Scanner thoraco-abd.',date:'09/05/2025',status:'en cours',report:'—',ai:'En analyse'},
+  {patient:'Karim Mansour',exam:'Échographie abdominale',date:'08/05/2025',status:'rendu',report:'Stéatose hépatique modérée',ai:'Anomalie détectée'},
+  {patient:'Hedi Bouzid',exam:'ECG + Echo cardiaque',date:'10/05/2025',status:'urgent',report:'—',ai:'—'},
+];
+
+// ===== ROLE CONFIG =====
+const ROLE_CONFIG = {
+  superadmin:{name:'Super Administrateur',initials:'SA',nav:[
+    {section:'Système',items:[{icon:'📊',label:'Dashboard global',page:'dashboard'},{icon:'🏥',label:'Gestion clinique',page:'clinique'},{icon:'👥',label:'Tous les utilisateurs',page:'users'},{icon:'🔍',label:'Audit log',page:'audit'}]},
+    {section:'Intelligence Artificielle',items:[{icon:'🤖',label:'Assistant IA',page:'ai'},{icon:'📈',label:'Analytics & KPIs',page:'analytics'}]},
+    {section:'Système',items:[{icon:'⚙️',label:'Paramètres',page:'settings'},{icon:'💾',label:'Sauvegardes',page:'backup'}]},
+  ]},
+  admin:{name:'Dr. Admin Clinique',initials:'AC',nav:[
+    {section:'Principal',items:[{icon:'📊',label:'Tableau de bord',page:'dashboard'},{icon:'🔔',label:'Alertes',page:'alertes',badge:3}]},
+    {section:'Patients & RDV',items:[{icon:'👥',label:'Patients',page:'patients'},{icon:'📅',label:'Rendez-vous',page:'rdv'},{icon:'🛏️',label:'Lits & Chambres',page:'lits'}]},
+    {section:'Personnel',items:[{icon:'👔',label:'Ressources Humaines',page:'rh'},{icon:'💰',label:'Finance',page:'finance'}]},
+    {section:'Système',items:[{icon:'🤖',label:'Assistant IA',page:'ai'},{icon:'⚙️',label:'Paramètres',page:'settings'}]},
+  ]},
+  medecin:{name:'Dr. Ali Hamdi',initials:'AH',nav:[
+    {section:'Ma journée',items:[{icon:'🏠',label:'Tableau de bord',page:'dashboard'},{icon:'📅',label:'Mes rendez-vous',page:'rdv'},{icon:'🛏️',label:'Mes hospitalisés',page:'hospitaux'}]},
+    {section:'Clinique',items:[{icon:'📝',label:'Nouvelle consultation',page:'consultation'},{icon:'👥',label:'Mes patients',page:'patients'},{icon:'🧪',label:'Résultats labo',page:'labo'},{icon:'🔬',label:'Imagerie',page:'imagerie'}]},
+    {section:'Outils',items:[{icon:'💬',label:'Messagerie',page:'messages'},{icon:'🤖',label:'Assistant IA',page:'ai'}]},
+  ]},
+  infirmier:{name:'Rania Ferchichi',initials:'RF',nav:[
+    {section:'Soins',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'📋',label:'Soins du jour',page:'soins'},{icon:'💓',label:'Constantes vitales',page:'constantes'},{icon:'🛏️',label:'Occupation lits',page:'lits'}]},
+    {section:'Outils',items:[{icon:'💊',label:'Médications',page:'medoc'},{icon:'📊',label:'Rapport de relève',page:'rapport'}]},
+  ]},
+  laborantin:{name:'Tarek Gammoudi',initials:'TG',nav:[
+    {section:'Laboratoire',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'🧪',label:'Examens en attente',page:'labo'},{icon:'✅',label:'Validation résultats',page:'validation'},{icon:'📋',label:'Historique',page:'historique'}]},
+    {section:'Admin',items:[{icon:'📚',label:'Catalogue examens',page:'catalogue'}]},
+  ]},
+  radiologue:{name:'Omar Ben Slama',initials:'OB',nav:[
+    {section:'Imagerie',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'📸',label:'Examens à réaliser',page:'imagerie'},{icon:'📤',label:'Upload & CR',page:'upload'},{icon:'🔍',label:'Visionneuse',page:'dicom'}]},
+  ]},
+  pharmacien:{name:'Sonia Meddeb',initials:'SM',nav:[
+    {section:'Pharmacie',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'💊',label:'Inventaire',page:'inventaire'},{icon:'📦',label:'Dispensation',page:'dispensation'},{icon:'⚠️',label:'Alertes stock',page:'alertes',badge:2}]},
+    {section:'Commandes',items:[{icon:'🛒',label:'Commandes',page:'commandes'}]},
+  ]},
+  comptable:{name:'Ameni Comptable',initials:'AC',nav:[
+    {section:'Finance',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'🧾',label:'Factures',page:'factures'},{icon:'💳',label:'Encaissements',page:'encaissements'},{icon:'📊',label:'Rapports',page:'rapports'}]},
+    {section:'Tiers payant',items:[{icon:'🏦',label:'Mutuelles',page:'mutuelles'}]},
+  ]},
+  receptionniste:{name:'Hela Réception',initials:'HR',nav:[
+    {section:'Accueil',items:[{icon:'🏠',label:'Dashboard',page:'dashboard'},{icon:'➕',label:'Admettre patient',page:'admission'},{icon:'📅',label:'Rendez-vous',page:'rdv'},{icon:'🔍',label:'Recherche patient',page:'patients'}]},
+    {section:'Facturation',items:[{icon:'🧾',label:'Facturation rapide',page:'factures'}]},
+  ]},
+  patient:{name:'Mohamed Ben Ali',initials:'MB',nav:[
+    {section:'Mon espace',items:[{icon:'🏠',label:'Mon tableau de bord',page:'dashboard'},{icon:'📅',label:'Mes rendez-vous',page:'rdv'},{icon:'📋',label:'Mon dossier',page:'dossier'},{icon:'🧪',label:'Mes résultats',page:'resultats'}]},
+    {section:'Services',items:[{icon:'💊',label:'Mes ordonnances',page:'ordonnances'},{icon:'🧾',label:'Mes factures',page:'factures'},{icon:'💬',label:'Messagerie',page:'messages'}]},
+  ]},
+};
+
+// ===== STATE =====
+let currentRole = 'admin';
+let currentPage = 'dashboard';
+let rxItems = [];
+
+// ===== AUTH =====
+function renderRoleButtons(){
+  const grid=document.getElementById('role-grid');
+  grid.innerHTML=ROLES.map(r=>`<button class="role-btn${r.id===currentRole?' active':''}" onclick="selectRole('${r.id}')">${r.icon} ${r.label}<small>${r.email}</small></button>`).join('');
+}
+function selectRole(id){currentRole=id;renderRoleButtons();}
+function login(){
+  document.getElementById('auth-screen').style.display='none';
+  const app=document.getElementById('main-app');
+  app.classList.add('show');
+  setupApp();
+  navigate('dashboard');
+}
+function logout(){
+  document.getElementById('main-app').classList.remove('show');
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+// ===== APP SETUP =====
+function setupApp(){
+  const cfg=ROLE_CONFIG[currentRole];
+  document.getElementById('user-avatar').textContent=cfg.initials;
+  document.getElementById('user-name').textContent=cfg.name;
+  document.getElementById('user-role').textContent=ROLES.find(r=>r.id===currentRole).label;
+  renderNav(cfg.nav);
+}
+function renderNav(navConfig){
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML=navConfig.map(section=>`
+    <div class="nav-section">${section.section}</div>
+    ${section.items.map(item=>`
+      <div class="nav-item" id="nav-${item.page}" onclick="navigate('${item.page}')">
+        <span class="nav-icon">${item.icon}</span>
+        <span>${item.label}</span>
+        ${item.badge?`<span class="nav-badge">${item.badge}</span>`:''}
+      </div>
+    `).join('')}
+  `).join('');
+}
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+page);
+  if(navEl)navEl.classList.add('active');
+  const titles={
+    dashboard:'Tableau de bord',patients:'Gestion des Patients',rdv:'Rendez-vous',
+    consultation:'Nouvelle Consultation',lits:'Gestion des Lits',labo:'Laboratoire d\'Analyses',
+    imagerie:'Imagerie Médicale',inventaire:'Inventaire Pharmacie',dispensation:'Dispensation',
+    finance:'Finance & Facturation',factures:'Factures',rh:'Ressources Humaines',
+    ai:'Assistant IA (Intelligence Artificielle)',settings:'Paramètres Clinique',
+    alertes:'Alertes Actives',clinique:'Gestion Clinique',users:'Utilisateurs',
+    audit:'Journal d\'Audit',analytics:'Analytics & KPIs',admission:'Admission Patient',
+    dossier:'Mon Dossier Médical',resultats:'Mes Résultats',ordonnances:'Mes Ordonnances',
+    messages:'Messagerie Interne',hospitaux:'Patients Hospitalisés',soins:'Soins du Jour',
+    constantes:'Constantes Vitales',validation:'Validation Résultats',
+    upload:'Upload Images & CR',dicom:'Visionneuse DICOM',commandes:'Commandes Fournisseurs',
+    encaissements:'Encaissements',rapports:'Rapports Financiers',mutuelles:'Tiers Payant',
+    backup:'Sauvegardes',catalogue:'Catalogue Examens',rapport:'Rapport de Relève',medoc:'Administration Médicaments',
+  };
+  document.getElementById('topbar-title').textContent=titles[page]||page;
+  renderPage(page);
+}
+
+// ===== PAGE RENDERER =====
+function renderPage(page){
+  const el=document.getElementById('page-content');
+  const fn={
+    dashboard:renderDashboard,patients:renderPatients,rdv:renderRDV,
+    consultation:renderConsultation,lits:renderLits,labo:renderLabo,
+    imagerie:renderImagerie,inventaire:renderInventaire,dispensation:renderDispensation,
+    finance:renderFinance,factures:renderFactures,rh:renderRH,
+    ai:renderAI,settings:renderSettings,alertes:renderAlertes,
+    admission:renderAdmission,dossier:renderDossier,resultats:renderResultats,
+    ordonnances:renderOrdonnances,messages:renderMessages,hospitaux:renderHospitaux,
+    constantes:renderConstantes,validation:renderValidation,upload:renderUpload,
+    commandes:renderCommandes,encaissements:renderEncaissements,rapports:renderRapports,
+    mutuelles:renderMutuelles,clinique:renderClinique,users:renderUsers,
+    audit:renderAudit,analytics:renderAnalytics,soins:renderSoins,
+    medoc:renderMedoc,rapport:renderRapportReleve,backup:renderBackup,
+    catalogue:renderCatalogue,
+  }[page]||renderDefault;
+  el.innerHTML=fn();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const role=currentRole;
+  if(role==='medecin') return renderDashboardMedecin();
+  if(role==='infirmier') return renderDashboardInfirmier();
+  if(role==='laborantin') return renderDashboardLabo();
+  if(role==='pharmacien') return renderDashboardPharma();
+  if(role==='comptable') return renderDashboardComptable();
+  if(role==='receptionniste') return renderDashboardRecep();
+  if(role==='patient') return renderDashboardPatient();
+  if(role==='radiologue') return renderDashboardRadio();
+  return renderDashboardAdmin();
+}
+
+function renderDashboardAdmin(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Résumé IA — Dimanche 10 mai 2025, 07h30</div></div>
+  <div class="ai-message">Bonjour. Activité d'hier : <strong>45 consultations</strong>, <strong>12 hospitalisations</strong>, <strong>3 factures impayées</strong> supérieures à 30 jours, 1 alerte de stock critique. Aujourd'hui : planning chargé (52 RDV). <strong>Actions recommandées</strong> : relance fournisseur pharmacie (Amoxicilline stock critique), revue des impayés (Hedi Bouzid 4 500 DT), entretien RH avec Tarek Gammoudi (retour de congé).</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF;font-size:20px">👥</div><div class="stat-value">1 247</div><div class="stat-label">Patients actifs</div><div class="stat-trend trend-up">▲ +23 ce mois</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5;font-size:20px">📅</div><div class="stat-value">52</div><div class="stat-label">RDV aujourd'hui</div><div class="stat-trend trend-up">▲ Taux de confirmation 87%</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB;font-size:20px">🛏️</div><div class="stat-value">18/30</div><div class="stat-label">Lits occupés</div><div class="stat-trend" style="color:var(--amber)">● Taux 60%</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;font-size:20px">🧾</div><div class="stat-value">6 450 DT</div><div class="stat-label">Impayés en cours</div><div class="stat-trend trend-down">▼ 5 factures à relancer</div></div>
+</div>
+<div class="two-col">
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📅 Rendez-vous du jour</div><button class="btn-sm btn-blue" onclick="navigate('rdv')">Voir tout</button></div>
+      <table><tr><th>Heure</th><th>Patient</th><th>Médecin</th><th>Statut</th></tr>
+      ${APPOINTMENTS.slice(0,5).map(a=>`<tr><td><strong>${a.time}</strong></td><td>${a.patient}</td><td>${a.medecin}</td><td><span class="badge ${a.status==='confirmé'?'badge-green':a.status==='annulé'?'badge-red':'badge-amber'}">${a.status}</span></td></tr>`).join('')}
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">⚠️ Alertes actives</div><span class="badge badge-red">3</span></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="alert-icon">🚨</span><div><strong>Résultat critique</strong> — Troponine I Hedi Bouzid (52 ng/L &gt; 14 ng/L). Médecin non joignable. <small>Il y a 23 min</small></div></div>
+        <div class="alert alert-amber"><span class="alert-icon">⚠️</span><div><strong>Stock critique</strong> — Amoxicilline 1g : 12 unités (seuil : 50). Commander urgent. <small>Ce matin</small></div></div>
+        <div class="alert alert-amber"><span class="alert-icon">💰</span><div><strong>Impayé 30j+</strong> — Hedi Bouzid, 4 500 DT. Score de risque : élevé (IA). <small>Relance recommandée</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Activité — 7 derniers jours</div></div>
+      <div class="card-body">
+        <div class="bar-chart" id="main-bar-chart"></div>
+        <div class="bar-labels" id="main-bar-labels"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">💊 Stock pharmacie</div><button class="btn-sm btn-outline" onclick="navigate('inventaire')">Détail</button></div>
+      <div class="card-body">
+        ${DRUGS.map(d=>{const pct=Math.round(d.stock/d.max*100);const col=pct<30?'var(--red)':pct<60?'var(--amber)':'var(--green)';return`<div class="stock-item"><div class="stock-name">${d.name}</div><div class="stock-bar"><div class="stock-fill" style="width:${pct}%;background:${col}"></div></div><div class="stock-pct">${pct}%</div></div>`}).join('')}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function renderDashboardMedecin(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Bonjour Dr. Ali Hamdi — Dimanche 10 mai</div></div>
+  <div class="ai-message">Vous avez <strong>8 consultations</strong> aujourd'hui. <strong>3 résultats de laboratoire</strong> à analyser (dont 1 critique : Troponine Hedi Bouzid). <strong>1 ordonnance à renouveler</strong> pour Mohamed Ben Ali (Metformine). Patients hospitalisés à voir : <strong>4 patients</strong>, dont lit 5 priorité haute (douleur signalée).</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF;font-size:20px">📅</div><div class="stat-value">8</div><div class="stat-label">Consultations aujourd'hui</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5;font-size:20px">👥</div><div class="stat-value">47</div><div class="stat-label">Mes patients</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;font-size:20px">🚨</div><div class="stat-value">1</div><div class="stat-label">Résultat critique</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB;font-size:20px">🛏️</div><div class="stat-value">4</div><div class="stat-label">Patients hospitalisés</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">🗓️ Planning du jour</div><button class="btn-sm btn-blue" onclick="navigate('consultation')">+ Nouvelle consultation</button></div>
+    <table><tr><th>Heure</th><th>Patient</th><th>Motif</th><th>Statut</th><th></th></tr>
+    ${APPOINTMENTS.slice(0,6).map(a=>`<tr><td><strong>${a.time}</strong></td><td>${a.patient}</td><td>${a.motif}</td><td><span class="badge ${a.status==='confirmé'?'badge-green':a.status==='annulé'?'badge-red':'badge-amber'}">${a.status}</span></td><td><button class="btn-sm btn-blue" onclick="navigate('consultation')">Consulter</button></td></tr>`).join('')}
+    </table>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🧪 Résultats en attente</div></div>
+      ${LAB_RESULTS.filter(r=>r.status==='critique'||r.status==='anormal').slice(0,3).map(r=>`
+      <div style="padding:10px 16px;border-bottom:1px solid var(--gray-200)">
+        <div class="flex items-center justify-between"><strong>${r.patient}</strong><span class="badge ${r.status==='critique'?'badge-red':'badge-amber'}">${r.status}</span></div>
+        <div class="text-sm text-gray mt-2">${r.exam} : ${r.result} (réf: ${r.ref})</div>
+      </div>`).join('')}
+    </div>
+    <div class="card mt-3" style="margin-top:12px">
+      <div class="card-header"><div class="card-title">🛏️ Patients hospitalisés</div></div>
+      <table><tr><th>Lit</th><th>Patient</th><th>Urgence</th></tr>
+      <tr><td>Lit 5</td><td>Fatma Trabelsi</td><td><span class="badge badge-red">Haute</span></td></tr>
+      <tr><td>Lit 8</td><td>Hedi Bouzid</td><td><span class="badge badge-amber">Modérée</span></td></tr>
+      <tr><td>Lit 12</td><td>Karim Mansour</td><td><span class="badge badge-green">Stable</span></td></tr>
+      <tr><td>Lit 18</td><td>Sonia Bouaziz</td><td><span class="badge badge-green">Stable</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>`;}
+
+function renderDashboardPharma(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Alerte IA — Pharmacie</div></div>
+  <div class="ai-message"><strong>2 stocks critiques :</strong> Amoxicilline 1g (12 unités — seuil 50) et Amlodipine 5mg (7 unités). <strong>Commande recommandée :</strong> Amoxicilline ×200, Amlodipine ×100. <strong>Péremptions à 30 jours :</strong> Ibuprofène (lot IBU-2024-08, 45 boîtes). Dispensations en attente : 3 prescriptions.</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5;font-size:20px">💊</div><div class="stat-value">342</div><div class="stat-label">Références en stock</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;font-size:20px">⚠️</div><div class="stat-value">2</div><div class="stat-label">Stocks critiques</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB;font-size:20px">📅</div><div class="stat-value">3</div><div class="stat-label">Péremptions &lt;30j</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF;font-size:20px">📦</div><div class="stat-value">3</div><div class="stat-label">Dispensations en attente</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">💊 État des stocks</div><button class="btn-sm btn-blue" onclick="navigate('inventaire')">Inventaire complet</button></div>
+    <div class="card-body">
+      ${DRUGS.map(d=>{const pct=Math.round(d.stock/d.max*100);const col=pct<30?'var(--red)':pct<60?'var(--amber)':'var(--green)';return`
+      <div class="stock-item">
+        <div class="stock-name">${d.name}</div>
+        <div class="stock-bar"><div class="stock-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div class="stock-pct">${d.stock}u</div>
+        ${d.stock<d.alert?'<span class="badge badge-red" style="margin-left:4px">⚠️</span>':''}
+      </div>`}).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">📋 Prescriptions à dispenser</div></div>
+    <table><tr><th>Patient</th><th>Médicament</th><th>Action</th></tr>
+    <tr><td>Mohamed Ben Ali</td><td>Metformine 500mg ×60</td><td><button class="btn-sm btn-green" onclick="showModal('Dispenser','<div>Prescription validée. Stock décompté automatiquement.</div><div style=\'margin-top:12px\'><span class=\'badge badge-green\'>✓ Dispensé</span></div>')">Dispenser</button></td></tr>
+    <tr><td>Hedi Bouzid</td><td>Amlodipine 5mg ×30</td><td><button class="btn-sm btn-red" onclick="alert('Stock insuffisant ! Proposer substitut ?')">Stock bas ⚠️</button></td></tr>
+    <tr><td>Fatma Trabelsi</td><td>Amoxicilline 1g ×21</td><td><button class="btn-sm btn-red" onclick="alert('Stock critique ! Commander en urgence.')">Critique ⚠️</button></td></tr>
+    </table>
+  </div>
+</div>`;}
+
+function renderDashboardComptable(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Alerte IA — Finance</div></div>
+  <div class="ai-message"><strong>5 factures impayées</strong> depuis plus de 30 jours, montant total : <strong>6 450 DT</strong>. Patient à risque élevé : Hedi Bouzid (4 500 DT) — recommandation : appel téléphonique prioritaire. Recettes du mois : <strong>48 200 DT</strong> (▲ +12% vs mois précédent).</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5;font-size:20px">💵</div><div class="stat-value">48 200 DT</div><div class="stat-label">Recettes du mois</div><div class="stat-trend trend-up">▲ +12%</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;font-size:20px">❌</div><div class="stat-value">6 450 DT</div><div class="stat-label">Impayés</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB;font-size:20px">🔄</div><div class="stat-value">8 100 DT</div><div class="stat-label">Tiers payant en attente</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF;font-size:20px">📑</div><div class="stat-value">87</div><div class="stat-label">Factures ce mois</div></div>
+</div>
+${renderFactures()}`;}
+
+function renderDashboardRecep(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Bonjour — Salle d'attente en temps réel</div></div>
+  <div class="ai-message"><strong>7 patients en attente</strong>. Prochain RDV : Mohamed Ben Ali à 08h30 salle 101. Temps d'attente moyen actuel : <strong>12 minutes</strong>. 3 admissions à traiter. Pas d'annulation ce matin.</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">👥</div><div class="stat-value">7</div><div class="stat-label">En salle d'attente</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5">✅</div><div class="stat-value">23</div><div class="stat-label">Admis aujourd'hui</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB">⏱️</div><div class="stat-value">12 min</div><div class="stat-label">Attente moyenne</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2">❌</div><div class="stat-value">2</div><div class="stat-label">Annulations</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">🚶 Salle d'attente</div><button class="btn-sm btn-blue" onclick="navigate('admission')">+ Admettre</button></div>
+    <table><tr><th>#</th><th>Patient</th><th>Motif</th><th>Médecin</th><th>Attente</th></tr>
+    ${APPOINTMENTS.slice(0,5).map((a,i)=>`<tr><td><strong>${i+1}</strong></td><td>${a.patient}</td><td>${a.motif}</td><td>${a.medecin}</td><td><span class="badge badge-amber">${i*4+3} min</span></td></tr>`).join('')}
+    </table>
+  </div>
+  ${renderMiniCalendar()}
+</div>`;}
+
+function renderDashboardPatient(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Bonjour Mohamed — Votre assistant santé</div></div>
+  <div class="ai-message">Rappel : <strong>Prenez votre Metformine 500mg</strong> ce matin (8h00). Votre prochain rendez-vous est <strong>mardi 13 mai à 09h30</strong> avec le Dr. Ali Hamdi pour contrôle glycémie. Vos résultats d'analyse du 10/05 sont disponibles — votre glycémie est légèrement élevée (8.2 mmol/L), consultez votre médecin.</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">📅</div><div class="stat-value">2</div><div class="stat-label">Prochains RDV</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB">📊</div><div class="stat-value">8.2</div><div class="stat-label">Glycémie (mmol/L)</div><div class="stat-trend trend-down">▲ Au-dessus de la norme</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5">💊</div><div class="stat-value">2</div><div class="stat-label">Traitements actifs</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2">🧾</div><div class="stat-value">245 DT</div><div class="stat-label">Dernière facture</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">📅 Mes prochains rendez-vous</div></div>
+    <table><tr><th>Date</th><th>Médecin</th><th>Motif</th><th>Statut</th></tr>
+    <tr><td>13/05 09h30</td><td>Dr. Ali Hamdi</td><td>Contrôle glycémie</td><td><span class="badge badge-green">Confirmé</span></td></tr>
+    <tr><td>20/05 11h00</td><td>Dr. Leila Ben</td><td>Bilan cardiaque</td><td><span class="badge badge-amber">En attente</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">💊 Mes traitements</div></div>
+    <table><tr><th>Médicament</th><th>Posologie</th><th>Prochain rappel</th></tr>
+    <tr><td>Metformine 500mg</td><td>1cp matin + soir</td><td><span class="badge badge-blue">Ce soir 20h</span></td></tr>
+    <tr><td>Amlodipine 5mg</td><td>1cp le matin</td><td><span class="badge badge-green">Demain 8h</span></td></tr>
+    </table>
+  </div>
+</div>`;}
+
+function renderDashboardInfirmier(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Programme des soins — Dimanche 10 mai</div></div>
+  <div class="ai-message"><strong>14 patients</strong> sous votre responsabilité. <strong>8 constantes matinales</strong> à prendre (lits 101-108). <strong>4 administrations d'insuline</strong> : 12h00, 14h00, 18h00. <strong>2 pansements</strong> à effectuer. <strong>1 sortie</strong> à préparer (lit 103, M. Camara). Priorité haute : Mme Diallo (lit 105) — glycémie post-prandiale avant 11h00.</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">🛏️</div><div class="stat-value">14</div><div class="stat-label">Patients à charge</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2">⏰</div><div class="stat-value">8</div><div class="stat-label">Constantes à prendre</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB">💉</div><div class="stat-value">4</div><div class="stat-label">Administrations</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5">✅</div><div class="stat-value">3</div><div class="stat-label">Soins effectués</div></div>
+</div>
+${renderSoins()}`;}
+
+function renderDashboardLabo(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Résumé laboratoire — Dimanche 10 mai</div></div>
+  <div class="ai-message"><strong>5 prélèvements</strong> à réaliser ce matin. <strong>2 résultats en attente</strong> de validation par le biologiste. <strong>1 résultat critique</strong> : Troponine I Hedi Bouzid (52 ng/L) — médecin notifié il y a 23 min, pas d'accusé de réception. <strong>Rappel automatique</strong> dans 37 minutes.</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">🧪</div><div class="stat-value">5</div><div class="stat-label">Prélèvements en attente</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2">🚨</div><div class="stat-value">1</div><div class="stat-label">Résultat critique</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB">⏳</div><div class="stat-value">2</div><div class="stat-label">À valider</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5">✅</div><div class="stat-value">12</div><div class="stat-label">Résultats du jour</div></div>
+</div>
+${renderLabo()}`;}
+
+function renderDashboardRadio(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Planning imagerie — Dimanche 10 mai</div></div>
+  <div class="ai-message"><strong>4 examens</strong> planifiés aujourd'hui. <strong>1 examen urgent</strong> : ECG + Echo cardiaque Hedi Bouzid (résultat attendu avant 12h00). Compte rendu en retard : Scanner Fatma Trabelsi (réalisé il y a 2h, relance dans 30 min).</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">📸</div><div class="stat-value">4</div><div class="stat-label">Examens du jour</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2">🚨</div><div class="stat-value">1</div><div class="stat-label">Urgent</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#FFFBEB">⏳</div><div class="stat-value">1</div><div class="stat-label">CR en retard</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ECFDF5">✅</div><div class="stat-value">2</div><div class="stat-label">CR validés</div></div>
+</div>
+${renderImagierieContent()}`;}
+
+// ===== PAGES =====
+function renderPatients(){return `
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">👥 Liste des patients (${PATIENTS.length} affichés)</div>
+    <div class="flex gap-2">
+      <button class="btn-sm btn-outline">🔽 Filtrer</button>
+      <button class="btn-sm btn-outline">📤 Exporter</button>
+      <button class="btn-sm btn-blue" onclick="showPatientForm()">+ Nouveau patient</button>
+    </div>
+  </div>
+  <table>
+    <tr><th>N° Dossier</th><th>Nom complet</th><th>Âge</th><th>Groupe</th><th>Assurance</th><th>Dernier acte</th><th>Statut</th><th>Actions</th></tr>
+    ${PATIENTS.map(p=>`<tr>
+      <td><span class="badge badge-blue">${p.id}</span></td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age} ans</td>
+      <td><span class="badge badge-gray">${p.blood}</span></td>
+      <td>${p.insurance}</td>
+      <td>${p.last}</td>
+      <td><span class="badge ${p.status==='hospitalisé'?'badge-red':p.status==='consulté'?'badge-green':'badge-amber'}">${p.status}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-blue" onclick="showPatientDetail('${p.id}')">📋 Dossier</button>
+        ${currentRole==='medecin'?`<button class="btn-sm btn-outline" onclick="navigate('consultation')">🩺 Consulter</button>`:''}
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function showPatientDetail(id){
+  const p=PATIENTS.find(x=>x.id===id)||PATIENTS[0];
+  showModal(`Dossier — ${p.name}`,`
+    <div class="tabs"><div class="tab active">Informations</div><div class="tab">Consultations</div><div class="tab">Prescriptions</div><div class="tab">Labo</div></div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div class="stat-card"><div class="stat-label">N° Dossier</div><div style="font-weight:700">${p.id}</div></div>
+      <div class="stat-card"><div class="stat-label">Groupe sanguin</div><div style="font-weight:700">${p.blood}</div></div>
+    </div>
+    <div class="form-group"><div class="form-label">Téléphone</div><input value="${p.phone}" readonly/></div>
+    <div class="form-group"><div class="form-label">Assurance</div><input value="${p.insurance}" readonly/></div>
+    <div class="form-group"><div class="form-label">Dernier diagnostic</div><input value="${p.diag}" readonly/></div>
+    <div class="vitals-grid">
+      <div class="vital-card"><div class="vital-icon">❤️</div><div class="vital-value">135/85</div><div class="vital-label">Tension (mmHg)</div><div class="vital-status" style="color:var(--amber)">Légèrement haute</div></div>
+      <div class="vital-card"><div class="vital-icon">🌡️</div><div class="vital-value">37.2°C</div><div class="vital-label">Température</div><div class="vital-status" style="color:var(--green)">Normal</div></div>
+      <div class="vital-card"><div class="vital-icon">🩸</div><div class="vital-value">8.2</div><div class="vital-label">Glycémie (mmol/L)</div><div class="vital-status" style="color:var(--red)">Élevée</div></div>
+    </div>
+    <div class="modal-footer">
+      ${currentRole==='medecin'?`<button class="btn-sm btn-blue" onclick="closeModal();navigate('consultation')">🩺 Nouvelle consultation</button>`:''}
+      <button class="btn-sm btn-outline" onclick="closeModal()">Fermer</button>
+    </div>
+  `);
+}
+
+function showPatientForm(){
+  showModal('+ Nouveau patient',`
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Prénom</div><input placeholder="Mohamed"/></div>
+      <div class="form-group"><div class="form-label">Nom</div><input placeholder="Ben Ali"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Date de naissance</div><input type="date" value="1980-01-15"/></div>
+      <div class="form-group"><div class="form-label">Genre</div><select><option>Masculin</option><option>Féminin</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Téléphone</div><input placeholder="+216 55 000 000"/></div>
+      <div class="form-group"><div class="form-label">Groupe sanguin</div><select><option>A+</option><option>A-</option><option>B+</option><option>O+</option><option>AB+</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label">Assurance / Mutuelle</div><select><option>Aucune</option><option>CNAM</option><option>Groupama</option><option>Star</option><option>BH Assurances</option></select></div>
+    <div class="form-group"><div class="form-label">Allergies connues</div><input placeholder="Pénicilline, Aspirine..."/></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-sm btn-blue" onclick="closeModal();alert('Patient créé ! N° CLIN-2025-00006 généré.')">✓ Créer le dossier</button>
+    </div>
+  `);
+}
+
+function renderRDV(){return `
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-header"><div class="card-title">📅 Rendez-vous du 10 mai 2025</div><button class="btn-sm btn-blue" onclick="showNewRDV()">+ Nouveau RDV</button></div>
+    <table>
+      <tr><th>Heure</th><th>Patient</th><th>Motif</th><th>Médecin</th><th>Salle</th><th>Statut</th><th>Action</th></tr>
+      ${APPOINTMENTS.map(a=>`<tr>
+        <td><strong>${a.time}</strong></td>
+        <td>${a.patient}</td>
+        <td>${a.motif}</td>
+        <td>${a.medecin}</td>
+        <td>${a.salle}</td>
+        <td><span class="badge ${a.status==='confirmé'?'badge-green':a.status==='annulé'?'badge-red':'badge-amber'}">${a.status}</span></td>
+        <td><div class="action-btns">
+          ${a.status!=='annulé'?`<button class="btn-sm btn-outline" onclick="alert('RDV annulé et patient notifié par SMS.')">✕</button>`:''}
+          ${currentRole==='medecin'?`<button class="btn-sm btn-blue" onclick="navigate('consultation')">▶ Démarrer</button>`:''}
+        </div></td>
+      </tr>`).join('')}
+    </table>
+  </div>
+  ${renderMiniCalendar()}
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">📊 Statistiques rappels IA</div></div>
+  <div class="card-body">
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-label">SMS envoyés</div><div class="stat-value">47</div><div class="stat-trend trend-up">Taux ouverture 94%</div></div>
+      <div class="stat-card"><div class="stat-label">Confirmations</div><div class="stat-value">41</div><div class="stat-trend trend-up">87% confirmés</div></div>
+      <div class="stat-card"><div class="stat-label">Annulations</div><div class="stat-value">2</div><div class="stat-trend trend-down">4.2% taux annulation</div></div>
+    </div>
+  </div>
+</div>`;}
+
+function showNewRDV(){
+  showModal('+ Nouveau rendez-vous',`
+    <div class="form-group"><div class="form-label">Patient</div><select><option>Mohamed Ben Ali</option><option>Fatma Trabelsi</option><option>Karim Mansour</option><option>Amira Saidi</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Date</div><input type="date" value="2025-05-13"/></div>
+      <div class="form-group"><div class="form-label">Heure</div><input type="time" value="09:30"/></div>
+    </div>
+    <div class="form-group"><div class="form-label">Médecin</div><select><option>Dr. Ali Hamdi — Médecine générale</option><option>Dr. Leila Ben Youssef — Cardiologie</option></select></div>
+    <div class="form-group"><div class="form-label">Motif</div><input placeholder="Contrôle, Suivi, Consultation..."/></div>
+    <div class="form-group"><div class="form-label">Rappels automatiques</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked/> J-7 SMS</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked/> J-3 Email</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked/> J-1 SMS+Email</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked/> H-2 Appel</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-sm btn-blue" onclick="closeModal();alert('RDV créé ! Rappels configurés. SMS de confirmation envoyé au patient.')">✓ Créer le RDV</button>
+    </div>
+  `);
+}
+
+function renderConsultation(){
+  rxItems=[{drug:'Metformine 500mg',dose:'1cp matin et soir',duree:'30 jours',qte:60}];
+  return `
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">👤 Patient</div></div>
+      <div class="card-body">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="patient-avatar">M</div>
+          <div><div class="patient-name">Mohamed Ben Ali</div><div class="patient-meta">45 ans • M • A+ • CLIN-2025-00001</div><div class="patient-meta">Diabète T2 — CNAM</div></div>
+        </div>
+        <div class="vitals-grid">
+          <div class="vital-card"><div class="vital-icon">❤️</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="135/85" placeholder="TA"/><div class="vital-label">Tension</div></div>
+          <div class="vital-card"><div class="vital-icon">🌡️</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="37.2" placeholder="°C"/><div class="vital-label">Température</div></div>
+          <div class="vital-card"><div class="vital-icon">💓</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="78" placeholder="bpm"/><div class="vital-label">Pouls</div></div>
+          <div class="vital-card"><div class="vital-icon">🩸</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="8.2" placeholder="mmol/L"/><div class="vital-label">Glycémie</div></div>
+          <div class="vital-card"><div class="vital-icon">⚖️</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="82" placeholder="kg"/><div class="vital-label">Poids (kg)</div></div>
+          <div class="vital-card"><div class="vital-icon">💨</div><input style="border:none;text-align:center;font-size:16px;font-weight:700;color:var(--blue);padding:0;width:100%" value="98" placeholder="%"/><div class="vital-label">SpO2 (%)</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📝 Consultation</div></div>
+      <div class="card-body">
+        <div class="form-group"><div class="form-label">Motif de consultation</div><input value="Contrôle trimestriel — Diabète type 2"/></div>
+        <div class="form-group"><div class="form-label">Symptômes / Anamnèse</div><textarea rows="3" style="resize:none">Patient rapporte fatigue accrue, polydipsie, vision légèrement floue depuis 2 semaines.</textarea></div>
+        <div class="form-group"><div class="form-label">Examen clinique</div><textarea rows="2" style="resize:none">Abdomen souple, pas d'organomégalie. Réflexes ostéotendineux présents.</textarea></div>
+        <div class="form-group"><div class="form-label">Diagnostic (CIM-10)</div><input value="E11.9 — Diabète sucré de type 2, sans complication"/></div>
+        <div class="form-group"><div class="form-label">Conduite à tenir</div><textarea rows="2" style="resize:none">Ajustement traitement Metformine. Bilan HbA1c + fond d'œil à programmer.</textarea></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="ai-panel">
+      <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Assistant IA — Aide au diagnostic</div></div>
+      <div class="ai-message" id="ai-diag-msg">Analyse en cours des symptômes et constantes... <strong>Diagnostics différentiels suggérés :</strong><br>• <strong>E11.9</strong> Diabète T2 déséquilibré (probabilité 89%)<br>• <strong>E11.3</strong> Diabète T2 avec atteinte ophtalmique (probabilité 34%)<br>⚠️ <strong>Interaction détectée :</strong> Vérifier la fonction rénale avant d'augmenter Metformine.</div>
+      <div class="ai-input-area">
+        <input class="ai-input" id="ai-query" placeholder="Poser une question clinique..."/>
+        <button class="ai-submit" onclick="askAI()">Analyser</button>
+      </div>
+      <div class="ai-loading" id="ai-loading">⏳ Analyse en cours...</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">💊 Prescription</div><button class="btn-sm btn-blue" onclick="addRxItem()">+ Médicament</button></div>
+      <div class="card-body" id="rx-list">
+        <div class="rx-item"><div style="flex:1">
+          <div style="font-weight:600;font-size:13px">Metformine 500mg</div>
+          <div style="font-size:12px;color:var(--gray)">1cp matin et soir — 30 jours — Qté: 60</div>
+        </div><button class="rx-remove" onclick="this.parentElement.remove()">×</button></div>
+      </div>
+      <div style="padding:0 16px 8px"><div class="form-label">Examens complémentaires</div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> HbA1c</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> Fond d'œil (ophtalmologie)</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox"/> Créatinine / urée</label>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-sm btn-outline w-full" onclick="alert('Brouillon sauvegardé.')">💾 Enregistrer</button>
+      <button class="btn-sm btn-blue w-full" onclick="validerConsultation()">✓ Valider & Signer</button>
+    </div>
+  </div>
+</div>`;}
+
+function addRxItem(){
+  showModal('Ajouter un médicament',`
+    <div class="form-group"><div class="form-label">Médicament</div><select><option>Metformine 500mg</option><option>Amlodipine 5mg</option><option>Oméprazole 20mg</option><option>Amoxicilline 1g</option><option>Paracétamol 1g</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Posologie</div><input placeholder="1cp matin et soir"/></div>
+      <div class="form-group"><div class="form-label">Durée</div><input placeholder="30 jours"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-sm btn-blue" onclick="closeModal()">Ajouter</button>
+    </div>
+  `);
+}
+
+function validerConsultation(){
+  alert('✅ Consultation validée et signée électroniquement.\n\nOrdonnance PDF générée.\nRappel de suivi programmé dans 15 jours (IA).\nInteraction médicamenteuse : aucune détectée.');
+}
+
+function renderLits(){return `
+<div class="card" style="margin-bottom:16px">
+  <div class="card-header">
+    <div class="card-title">🛏️ Plan des lits — Clinique MEDISYNC</div>
+    <div class="flex gap-2 items-center">
+      <span class="badge badge-green">● Libre</span>
+      <span class="badge badge-red">● Occupé</span>
+      <span class="badge badge-amber">● Réservé</span>
+      <span class="badge badge-gray">● Hors service</span>
+      <button class="btn-sm btn-blue" onclick="showModal('Nouvelle admission',admissionForm())">+ Admettre</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="beds-grid">
+      ${BEDS.map(b=>`<div class="bed-cell bed-${b.status==='libre'?'free':b.status==='occupé'?'occ':b.status==='réservé'?'res':'hs'}" onclick="${b.status==='occupé'?`showBedInfo(${b.id})`:b.status==='libre'?`showModal('Affecter lit ${b.id}',admissionForm())`:''}">
+        <div>🛏️</div><div>Lit ${b.id}</div>
+        ${b.patient?`<div style="font-size:9px;margin-top:2px">${b.patient.split(' ')[1]}</div>`:''}
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+<div class="grid-3">
+  <div class="stat-card"><div class="stat-label">Lits libres</div><div class="stat-value">${BEDS.filter(b=>b.status==='libre').length}</div></div>
+  <div class="stat-card"><div class="stat-label">Lits occupés</div><div class="stat-value">${BEDS.filter(b=>b.status==='occupé').length}</div></div>
+  <div class="stat-card"><div class="stat-label">Taux d'occupation</div><div class="stat-value">${Math.round(BEDS.filter(b=>b.status==='occupé').length/BEDS.length*100)}%</div></div>
+</div>`;}
+
+function admissionForm(){return `
+  <div class="form-group"><div class="form-label">Patient</div><select><option>Mohamed Ben Ali</option><option>Fatma Trabelsi</option><option>Nouveau patient</option></select></div>
+  <div class="form-group"><div class="form-label">Lit disponible</div><select>${BEDS.filter(b=>b.status==='libre').slice(0,5).map(b=>`<option>Lit ${b.id}</option>`).join('')}</select></div>
+  <div class="form-group"><div class="form-label">Médecin référent</div><select><option>Dr. Ali Hamdi</option><option>Dr. Leila Ben Youssef</option></select></div>
+  <div class="form-group"><div class="form-label">Diagnostic d'admission</div><input placeholder="Pneumonie, HTA décompensée..."/></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Patient admis ! Lit assigné. Notification envoyée au médecin et à l\'infirmier(e) de service.')">✓ Admettre</button>
+  </div>`;}
+
+function showBedInfo(id){
+  const b=BEDS.find(x=>x.id===id);
+  showModal(`Lit ${id} — ${b.patient||'Libre'}`,`
+    <div class="vitals-grid">
+      <div class="vital-card"><div class="vital-icon">❤️</div><div class="vital-value">130/80</div><div class="vital-label">Tension</div></div>
+      <div class="vital-card"><div class="vital-icon">🌡️</div><div class="vital-value">38.5°C</div><div class="vital-label">Température</div><div class="vital-status" style="color:var(--red)">Fièvre</div></div>
+      <div class="vital-card"><div class="vital-icon">💨</div><div class="vital-value">95%</div><div class="vital-label">SpO2</div></div>
+    </div>
+    <div class="form-group mt-3"><div class="form-label">Note de soins du jour</div><textarea rows="3" style="resize:none">Patient stable. Antibiothérapie IV en cours. Fièvre persistante depuis ce matin.</textarea></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-red" onclick="closeModal();alert('Procédure de sortie lancée. Facture générée.')">🚪 Procéder à la sortie</button>
+      <button class="btn-sm btn-blue" onclick="closeModal()">Fermer</button>
+    </div>
+  `);
+}
+
+function renderLabo(){return renderLaboContent();}
+function renderLaboContent(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🧪 Résultats d'analyses</div>
+    <div class="flex gap-2">
+      ${currentRole==='laborantin'?`<button class="btn-sm btn-blue" onclick="showModal('Saisir résultats',labEntryForm())">+ Saisir résultats</button>`:''}
+    </div>
+  </div>
+  <table>
+    <tr><th>Patient</th><th>Examen</th><th>Résultat</th><th>Valeurs normales</th><th>Statut</th><th>Date</th><th>Validé</th><th>Action</th></tr>
+    ${LAB_RESULTS.map(r=>`<tr>
+      <td><strong>${r.patient}</strong></td>
+      <td>${r.exam}</td>
+      <td><strong>${r.result}</strong></td>
+      <td style="color:var(--gray);font-size:12px">${r.ref}</td>
+      <td><span class="badge ${r.status==='normal'?'badge-green':r.status==='critique'?'badge-red':'badge-amber'}">${r.status}</span></td>
+      <td>${r.date}</td>
+      <td>${r.validated?'<span class="badge badge-green">✓ Oui</span>':'<span class="badge badge-amber">En attente</span>'}</td>
+      <td><div class="action-btns">
+        ${!r.validated&&currentRole==='laborantin'?`<button class="btn-sm btn-green" onclick="alert('Résultat validé et médecin notifié.')">✓ Valider</button>`:''}
+        <button class="btn-sm btn-outline" onclick="alert('PDF généré.')">📄 PDF</button>
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function labEntryForm(){return `
+  <div class="form-group"><div class="form-label">Patient</div><select><option>Mohamed Ben Ali</option><option>Fatma Trabelsi</option><option>Hedi Bouzid</option></select></div>
+  <div class="form-group"><div class="form-label">Examen</div><select><option>Glycémie à jeun</option><option>HbA1c</option><option>NFS complète</option><option>Créatinine</option><option>Troponine I</option></select></div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Résultat</div><input placeholder="Valeur numérique"/></div>
+    <div class="form-group"><div class="form-label">Unité</div><select><option>mmol/L</option><option>mg/dL</option><option>µmol/L</option><option>g/dL</option><option>ng/L</option></select></div>
+  </div>
+  <div class="form-group"><div class="form-label">Commentaire</div><textarea rows="2" style="resize:none" placeholder="Observations du laborantin..."></textarea></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Résultat saisi et envoyé pour validation.')">✓ Enregistrer</button>
+  </div>`;}
+
+function renderImagerie(){return renderImagierieContent();}
+function renderImagierieContent(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🔬 Examens d'imagerie</div>
+    ${currentRole==='radiologue'?`<button class="btn-sm btn-blue" onclick="showModal('Upload résultats imagerie',uploadForm())">📤 Upload résultats</button>`:''}
+  </div>
+  <table>
+    <tr><th>Patient</th><th>Examen</th><th>Date</th><th>Statut</th><th>Compte rendu</th><th>Analyse IA</th><th>Actions</th></tr>
+    ${RADIOLOGY.map(r=>`<tr>
+      <td><strong>${r.patient}</strong></td>
+      <td>${r.exam}</td>
+      <td>${r.date}</td>
+      <td><span class="badge ${r.status==='rendu'?'badge-green':r.status==='urgent'?'badge-red':r.status==='en cours'?'badge-amber':'badge-blue'}">${r.status}</span></td>
+      <td style="font-size:12px;max-width:180px">${r.report}</td>
+      <td><span class="badge ${r.ai==='Normal'?'badge-green':r.ai.includes('Anomalie')?'badge-red':r.ai==='—'?'badge-gray':'badge-amber'}">${r.ai}</span></td>
+      <td><div class="action-btns">
+        ${r.status==='urgent'?`<button class="btn-sm btn-red" onclick="navigate('upload')">📤 Upload urgent</button>`:''}
+        ${r.status==='rendu'?`<button class="btn-sm btn-outline" onclick="alert('PDF généré.')">📄 PDF</button>`:''}
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function uploadForm(){return `
+  <div class="form-group"><div class="form-label">Patient</div><select><option>Fatma Trabelsi — Scanner thoraco-abdominal</option><option>Hedi Bouzid — ECG + Echo cardiaque</option></select></div>
+  <div class="form-group"><div class="form-label">Fichier image (DICOM / JPEG / PNG)</div>
+    <div style="border:2px dashed var(--gray-200);border-radius:8px;padding:20px;text-align:center;color:var(--gray)">
+      <div style="font-size:24px">📁</div>
+      <div style="font-size:13px;margin-top:8px">Glissez vos images ici</div>
+      <button class="btn-sm btn-outline" style="margin-top:8px" onclick="alert('Fichier sélectionné : scan_thorax_20250510.dcm')">Parcourir</button>
+    </div>
+  </div>
+  <div class="form-group"><div class="form-label">Compte rendu</div><textarea rows="4" style="resize:none" placeholder="Saisir le compte rendu radiologique..."></textarea></div>
+  <div class="form-group"><div class="form-label">Analyse IA automatique</div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" checked/> Activer la détection d'anomalies par IA</label>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Images uploadées. Analyse IA en cours. Compte rendu soumis pour validation.')">📤 Uploader & Valider</button>
+  </div>`;}
+
+function renderInventaire(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">💊 Inventaire des médicaments</div>
+    <div class="flex gap-2">
+      <button class="btn-sm btn-outline">📤 Exporter</button>
+      <button class="btn-sm btn-blue" onclick="showModal('Ajouter entrée stock',stockForm())">+ Entrée stock</button>
+    </div>
+  </div>
+  <table>
+    <tr><th>Médicament</th><th>Stock actuel</th><th>Seuil alerte</th><th>Péremption</th><th>Statut</th><th>Action</th></tr>
+    ${DRUGS.map(d=>`<tr>
+      <td><strong>${d.name}</strong></td>
+      <td>${d.stock} / ${d.max} unités</td>
+      <td>${d.alert}</td>
+      <td>${d.expiry}</td>
+      <td><span class="badge ${d.stock<d.alert?'badge-red':d.stock<d.alert*2?'badge-amber':'badge-green'}">${d.stock<d.alert?'Critique':d.stock<d.alert*2?'Bas':'Normal'}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-blue" onclick="alert('Commande envoyée au fournisseur.')">🛒 Commander</button>
+        <button class="btn-sm btn-outline" onclick="showModal('Mouvement de stock',stockForm())">📦 Mouvement</button>
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function stockForm(){return `
+  <div class="form-group"><div class="form-label">Médicament</div><select><option>Metformine 500mg</option><option>Amoxicilline 1g</option><option>Ibuprofène 400mg</option></select></div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Type</div><select><option>Entrée</option><option>Sortie</option><option>Perte</option></select></div>
+    <div class="form-group"><div class="form-label">Quantité</div><input type="number" value="100"/></div>
+  </div>
+  <div class="form-group"><div class="form-label">N° de lot</div><input placeholder="LOT-2025-XXX"/></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Mouvement enregistré. Stock mis à jour.')">✓ Valider</button>
+  </div>`;}
+
+function renderDispensation(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">IA — Vérification interactions médicamenteuses</div></div>
+  <div class="ai-message">Prescription Mohamed Ben Ali : Metformine + Amlodipine — <strong>aucune interaction majeure détectée.</strong><br>⚠️ Prescription Hedi Bouzid : Amlodipine 5mg — <strong>Stock insuffisant (7 unités)</strong>. Substitut disponible : Amlodipine 10mg (dose à ajuster). Contacter le prescripteur ?</div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">📋 File de dispensation</div></div>
+  <table>
+    <tr><th>Patient</th><th>Prescripteur</th><th>Médicaments</th><th>Disponibilité</th><th>Action</th></tr>
+    <tr><td><strong>Mohamed Ben Ali</strong></td><td>Dr. Ali Hamdi</td><td>Metformine 500mg ×60</td><td><span class="badge badge-green">✓ Disponible</span></td><td><button class="btn-sm btn-green" onclick="alert('Dispensé. Stock décompté : -60 Metformine. Ligne de facturation créée.')">✓ Dispenser</button></td></tr>
+    <tr><td><strong>Hedi Bouzid</strong></td><td>Dr. Leila Ben</td><td>Amlodipine 5mg ×30</td><td><span class="badge badge-red">⚠️ Stock faible</span></td><td><button class="btn-sm btn-amber" style="background:var(--amber);color:#fff" onclick="alert('Substitut proposé : Amlodipine 10mg. Médecin notifié.')">⚠️ Substitut</button></td></tr>
+    <tr><td><strong>Fatma Trabelsi</strong></td><td>Dr. Ali Hamdi</td><td>Amoxicilline 1g ×21</td><td><span class="badge badge-red">❌ Critique</span></td><td><button class="btn-sm btn-red" onclick="alert('Commande urgente lancée. Patient notifié du délai.')">🚨 Commander</button></td></tr>
+  </table>
+</div>`;}
+
+function renderFinance(){return renderFactures();}
+function renderFactures(){return `
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Total facturé ce mois</div><div class="stat-value">56 700 DT</div></div>
+  <div class="stat-card"><div class="stat-label">Encaissé</div><div class="stat-value">48 200 DT</div></div>
+  <div class="stat-card"><div class="stat-label">Tiers payant</div><div class="stat-value">8 100 DT</div></div>
+  <div class="stat-card"><div class="stat-label">Impayés</div><div class="stat-value" style="color:var(--red)">6 450 DT</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">🧾 Factures</div>
+    <div class="flex gap-2">
+      <button class="btn-sm btn-outline">📤 Export Excel</button>
+      <button class="btn-sm btn-blue" onclick="showModal('Nouvelle facture',invoiceForm())">+ Nouvelle facture</button>
+    </div>
+  </div>
+  <table>
+    <tr><th>N° Facture</th><th>Patient</th><th>Date</th><th>Total</th><th>Payé</th><th>Mode</th><th>Statut</th><th>IA</th><th>Actions</th></tr>
+    ${INVOICES.map(f=>`<tr>
+      <td><span class="badge badge-blue">${f.id}</span></td>
+      <td><strong>${f.patient}</strong></td>
+      <td>${f.date}</td>
+      <td>${f.total}</td>
+      <td>${f.paid}</td>
+      <td>${f.mode}</td>
+      <td><span class="badge ${f.status==='payé'?'badge-green':f.status==='partiel'?'badge-amber':'badge-red'}">${f.status}</span></td>
+      <td>${f.status==='impayé'?'<span class="badge badge-red">🎯 Risque élevé</span>':f.status==='partiel'?'<span class="badge badge-amber">⚠️ Modéré</span>':'<span class="badge badge-green">✓ OK</span>'}</td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-outline" onclick="alert('PDF facture généré.')">📄 PDF</button>
+        ${f.status!=='payé'?`<button class="btn-sm btn-blue" onclick="showModal('Encaissement',payForm())">💳 Payer</button>`:''}
+        ${f.status==='impayé'?`<button class="btn-sm btn-amber" style="background:var(--amber);color:#fff" onclick="alert('SMS de relance envoyé au patient.')">📲 Relancer</button>`:''}
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function invoiceForm(){return `
+  <div class="form-group"><div class="form-label">Patient</div><select><option>Mohamed Ben Ali</option><option>Hedi Bouzid</option></select></div>
+  <div style="border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;margin-bottom:12px">
+    <div class="invoice-line" style="padding:8px 12px;background:var(--gray-light)"><strong>Prestation</strong><strong>Montant</strong></div>
+    <div class="invoice-line" style="padding:6px 12px"><span>Consultation médecin spécialiste</span><span>80 DT</span></div>
+    <div class="invoice-line" style="padding:6px 12px"><span>Bilan biologique HbA1c</span><span>45 DT</span></div>
+    <div class="invoice-line" style="padding:6px 12px"><span>Metformine 500mg ×60</span><span>18 DT</span></div>
+    <div class="invoice-total" style="padding:8px 12px">Total<span style="color:var(--blue)">143 DT</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Mode de paiement</div><select><option>Espèces</option><option>Carte bancaire</option><option>CNAM (tiers payant)</option><option>Virement</option></select></div>
+    <div class="form-group"><div class="form-label">Montant encaissé</div><input type="number" value="143"/></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Facture créée et reçu imprimé.')">✓ Créer & Encaisser</button>
+  </div>`;}
+
+function payForm(){return `
+  <div class="form-group"><div class="form-label">Mode de paiement</div><select><option>Espèces</option><option>Carte bancaire</option><option>Mobile Money</option><option>Virement</option></select></div>
+  <div class="form-group"><div class="form-label">Montant</div><input type="number" placeholder="Montant à encaisser"/></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-green" onclick="closeModal();alert('Paiement enregistré. Reçu généré.')">✓ Valider paiement</button>
+  </div>`;}
+
+function renderRH(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">👔 Personnel de la clinique</div>
+    <button class="btn-sm btn-blue" onclick="showModal('Nouvel employé',staffForm())">+ Ajouter employé</button>
+  </div>
+  <table>
+    <tr><th>Nom</th><th>Rôle</th><th>Service</th><th>Embauche</th><th>Présence</th><th>Actions</th></tr>
+    ${STAFF.map(s=>`<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.role}</td>
+      <td>${s.service}</td>
+      <td>${s.hire}</td>
+      <td><span class="badge ${s.status==='présent'?'badge-green':'badge-amber'}">${s.status}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-outline" onclick="showModal('Fiche employé — ${s.name}',staffDetailForm())">📋 Fiche</button>
+        <button class="btn-sm btn-blue" onclick="alert('Planning affiché.')">📅 Planning</button>
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">🤖 IA — Gestion des remplacements</div></div>
+  <div class="card-body">
+    <div class="alert alert-amber"><span class="alert-icon">⚠️</span><div>Tarek Gammoudi (Laborantin) en congé. <strong>Remplacement suggéré par IA :</strong> Ahmed Ben Amor (disponible, même compétences). <button class="btn-sm btn-blue" style="margin-left:8px" onclick="alert('Remplacement validé. Ahmed Ben Amor notifié.')">✓ Valider</button></div></div>
+  </div>
+</div>`;}
+
+function staffForm(){return `
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Prénom</div><input placeholder="Mohamed"/></div>
+    <div class="form-group"><div class="form-label">Nom</div><input placeholder="Ben Ali"/></div>
+  </div>
+  <div class="form-group"><div class="form-label">Rôle</div><select><option>Médecin</option><option>Infirmier(e)</option><option>Laborantin</option><option>Radiologue</option><option>Pharmacien(ne)</option><option>Comptable</option><option>Réceptionniste</option></select></div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Service</div><input placeholder="Médecine générale"/></div>
+    <div class="form-group"><div class="form-label">Date d'embauche</div><input type="date"/></div>
+  </div>
+  <div class="form-group"><div class="form-label">Email professionnel</div><input placeholder="prenom.nom@clinique.tn"/></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Employé ajouté. Compte utilisateur créé. Email de bienvenue envoyé.')">✓ Créer</button>
+  </div>`;}
+
+function staffDetailForm(){return `
+  <div class="vitals-grid">
+    <div class="vital-card"><div class="vital-icon">📅</div><div class="vital-value">2019</div><div class="vital-label">Année d'embauche</div></div>
+    <div class="vital-card"><div class="vital-icon">📊</div><div class="vital-value">312</div><div class="vital-label">Consultations ce mois</div></div>
+    <div class="vital-card"><div class="vital-icon">⭐</div><div class="vital-value">4.8/5</div><div class="vital-label">Satisfaction patient</div></div>
+  </div>
+  <div style="margin-top:12px"><div class="form-label">Congés planifiés</div><div class="badge badge-amber" style="margin-top:4px">En congé 12-18 mai</div></div>
+  <div class="modal-footer"><button class="btn-sm btn-outline" onclick="closeModal()">Fermer</button></div>`;}
+
+function renderAI(){return `
+<div class="ai-panel" style="margin-bottom:16px">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Assistant IA MEDISYNC — Propulsé par Claude</div></div>
+  <div id="ai-chat-history" style="min-height:120px;max-height:300px;overflow-y:auto;margin-bottom:12px">
+    <div class="ai-message">Bonjour ! Je suis l'assistant IA de MEDISYNC. Je peux vous aider avec :<br>• Aide au diagnostic (analyse des symptômes et constantes)<br>• Prédiction de risques (impayés, absentéisme, stock)<br>• Résumé quotidien et planification<br>• Analyse des résultats biologiques et imagerie<br>• Interactions médicamenteuses<br><br>Comment puis-je vous aider aujourd'hui ?</div>
+  </div>
+  <div class="ai-loading" id="ai-chat-loading">⏳ Analyse en cours...</div>
+  <div class="ai-input-area">
+    <input class="ai-input" id="ai-chat-input" placeholder="Ex: Analyse les symptômes de Mohamed Ben Ali..." onkeypress="if(event.key==='Enter')sendAIChat()"/>
+    <button class="ai-submit" onclick="sendAIChat()">Envoyer</button>
+  </div>
+</div>
+<div class="grid-3">
+  <div class="card"><div class="card-header"><div class="card-title">🧠 Diagnostics IA</div></div><div class="card-body"><div class="text-sm text-gray">Diagnostics suggérés ce mois</div><div class="stat-value" style="font-size:22px;margin-top:4px">187</div><div class="text-sm" style="color:var(--green)">Précision validée : 91%</div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">📊 Rappels envoyés</div></div><div class="card-body"><div class="text-sm text-gray">Rappels automatiques</div><div class="stat-value" style="font-size:22px;margin-top:4px">1 247</div><div class="text-sm" style="color:var(--green)">Taux de confirmation : 87%</div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">⚠️ Anomalies détectées</div></div><div class="card-body"><div class="text-sm text-gray">Résultats critiques alertés</div><div class="stat-value" style="font-size:22px;margin-top:4px">23</div><div class="text-sm" style="color:var(--green)">Temps de réaction moyen : 4 min</div></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">💡 Suggestions IA rapides</div></div>
+  <div class="card-body">
+    <div class="flex gap-2" style="flex-wrap:wrap">
+      ${['Analyser les résultats du labo de Mohamed Ben Ali','Quels patients ont un risque d\'impayé élevé ?','Résumer l\'activité de la clinique aujourd\'hui','Détecter les interactions médicamenteuses en cours','Prédire les besoins en stock pour la semaine prochaine','Quels médecins ont des consultations surchargées ?'].map(q=>`<button class="btn-sm btn-outline" onclick="document.getElementById('ai-chat-input').value='${q}';sendAIChat()">${q}</button>`).join('')}
+    </div>
+  </div>
+</div>`;}
+
+async function sendAIChat(){
+  const input=document.getElementById('ai-chat-input');
+  const query=input.value.trim();
+  if(!query)return;
+  const history=document.getElementById('ai-chat-history');
+  const loading=document.getElementById('ai-chat-loading');
+  history.innerHTML+=`<div style="background:var(--blue-light);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;text-align:right"><strong>Vous :</strong> ${query}</div>`;
+  input.value='';
+  loading.style.display='block';
+  history.scrollTop=history.scrollHeight;
+  try{
+    const sys=`Tu es l'assistant IA de MEDISYNC, un système d'information hospitalier. Tu réponds en français, de manière médicale et professionnelle. Contexte : clinique moderne en Tunisie. Patients : Mohamed Ben Ali (diabète T2, glycémie 8.2 mmol/L), Fatma Trabelsi (pneumonie hospitalisée), Hedi Bouzid (Troponine critique 52 ng/L), Karim Mansour (HTA). Pharmacie : stock critique Amoxicilline (12u) et Amlodipine (7u). Finance : 6450 DT impayés. Sois précis, clinique, et donnes des recommandations concrètes. Réponses courtes (3-5 phrases max).`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:query}]})});
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Désolé, je n\'ai pas pu traiter cette demande.';
+    history.innerHTML+=`<div class="ai-message"><strong>🤖 Assistant IA :</strong><br>${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){
+    history.innerHTML+=`<div class="ai-message" style="color:var(--red)">Erreur de connexion à l'API. Vérifiez votre clé API.</div>`;
+  }
+  loading.style.display='none';
+  history.scrollTop=history.scrollHeight;
+}
+
+async function askAI(){
+  const q=document.getElementById('ai-query')?.value?.trim();
+  if(!q)return;
+  const msg=document.getElementById('ai-diag-msg');
+  const loading=document.getElementById('ai-loading');
+  if(loading)loading.style.display='block';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:'Tu es un assistant médical IA. Réponds de façon clinique et concise en français (2-3 phrases max). Patient : Mohamed Ben Ali, 45 ans, diabète T2, glycémie 8.2 mmol/L, tension 135/85.',messages:[{role:'user',content:q}]})});
+    const data=await res.json();
+    if(msg)msg.innerHTML='<strong>🤖 IA :</strong> '+(data.content?.[0]?.text||'Analyse indisponible.').replace(/\n/g,'<br>');
+  }catch(e){if(msg)msg.innerHTML='<span style="color:var(--red)">API non disponible en mode démo.</span>';}
+  if(loading)loading.style.display='none';
+}
+
+function renderSettings(){return `
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏥 Informations de la clinique</div></div>
+      <div class="card-body">
+        <div class="form-group"><div class="form-label">Nom de l'établissement</div><input value="Clinique MEDISYNC"/></div>
+        <div class="form-group"><div class="form-label">Adresse</div><input value="12 Avenue Habib Bourguiba, Tunis 1001"/></div>
+        <div class="form-group"><div class="form-label">Téléphone</div><input value="+216 71 234 567"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input value="contact@medisync.tn"/></div>
+        <div class="form-group"><div class="form-label">Numéro CNAM</div><input value="CNAM-TN-00421"/></div>
+        <button class="btn-sm btn-blue w-full" onclick="alert('Paramètres sauvegardés.')">💾 Sauvegarder</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔔 Configuration des rappels IA</div></div>
+      <div class="card-body">
+        <div style="margin-bottom:10px">
+          <div class="form-label">Rappels rendez-vous</div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> J-7 SMS automatique</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> J-1 Email + SMS</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> H-2 Appel vocal</label>
+        </div>
+        <div>
+          <div class="form-label">Rappels médicaments</div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> Matin 8h00</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> Midi 12h30</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0"><input type="checkbox" checked/> Soir 20h00</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Archivage des documents</div></div>
+      <div class="card-body">
+        <div class="form-group"><div class="form-label">Archive active</div><select><option>1 an</option><option>2 ans</option></select></div>
+        <div class="form-group"><div class="form-label">Archive chaude</div><select><option>5 ans</option><option>7 ans</option></select></div>
+        <div class="form-group"><div class="form-label">Archive froide (Glacier)</div><select><option>10 ans</option></select></div>
+        <div class="form-group"><div class="form-label">Purge automatique</div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" checked/> Générer certificat de destruction</label>
+        </div>
+        <button class="btn-sm btn-blue w-full" onclick="alert('Politique d\'archivage sauvegardée.')">💾 Appliquer</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔐 Sécurité & RGPD</div></div>
+      <div class="card-body">
+        <div class="alert alert-green"><span class="alert-icon">✅</span><div>Chiffrement AES-256 actif<br>TLS 1.3 actif<br>Dernière sauvegarde : aujourd'hui 02h00</div></div>
+        <button class="btn-sm btn-outline w-full" onclick="alert('Rapport OWASP : 0 vulnérabilité critique.')">🔍 Audit de sécurité</button>
+      </div>
+    </div>
+  </div>
+</div>`;}
+
+function renderAlertes(){return `
+<div class="alert alert-red"><span class="alert-icon">🚨</span><div><strong>CRITIQUE</strong> — Troponine I Hedi Bouzid : 52 ng/L (norme &lt;14). Médecin prescripteur non joint depuis 23 min. <button class="btn-sm btn-red" style="margin-left:8px" onclick="alert('Appel vocal prioritaire lancé.')">📞 Appel d\'urgence</button></div></div>
+<div class="alert alert-red"><span class="alert-icon">⚠️</span><div><strong>STOCK CRITIQUE</strong> — Amoxicilline 1g : 12 unités restantes (seuil 50). Rupture dans ~2 jours. <button class="btn-sm btn-blue" style="margin-left:8px" onclick="alert('Commande urgente envoyée.')">🛒 Commander</button></div></div>
+<div class="alert alert-amber"><span class="alert-icon">⚠️</span><div><strong>STOCK BAS</strong> — Amlodipine 5mg : 7 unités (seuil 20). Péremption : sept. 2025.</div></div>
+<div class="alert alert-amber"><span class="alert-icon">💰</span><div><strong>IMPAYÉ 30j+</strong> — Hedi Bouzid : 4 500 DT. Score de risque IA : ÉLEVÉ. Recommandation : contact téléphonique urgent. <button class="btn-sm btn-amber" style="margin-left:8px;background:var(--amber);color:#fff" onclick="alert('Relance SMS envoyée. Dossier transmis au service contentieux.')">📲 Relancer</button></div></div>
+<div class="alert alert-amber"><span class="alert-icon">📸</span><div><strong>COMPTE RENDU EN RETARD</strong> — Scanner thoraco-abdominal Fatma Trabelsi réalisé il y a 2h. Radiologue relancé automatiquement.</div></div>
+<div class="alert alert-blue"><span class="alert-icon">ℹ️</span><div><strong>INFO</strong> — 3 ordonnances arrivant à expiration dans les 7 prochains jours. Patients notifiés par SMS.</div></div>`;}
+
+function renderAdmission(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">➕ Admission d'un nouveau patient</div></div>
+  <div class="card-body">
+    <div class="tabs"><div class="tab active" onclick="switchTab(0)">Identité</div><div class="tab" onclick="switchTab(1)">Assurance</div><div class="tab" onclick="switchTab(2)">Urgence</div></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Prénom *</div><input placeholder="Mohamed"/></div>
+      <div class="form-group"><div class="form-label">Nom *</div><input placeholder="Ben Ali"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Date de naissance *</div><input type="date"/></div>
+      <div class="form-group"><div class="form-label">CIN / Passeport</div><input placeholder="10234567"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Téléphone</div><input placeholder="+216 55 000 000"/></div>
+      <div class="form-group"><div class="form-label">Groupe sanguin</div><select><option>Inconnu</option><option>A+</option><option>A-</option><option>B+</option><option>O+</option><option>O-</option><option>AB+</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label">Allergies connues</div><input placeholder="Aucune connue..."/></div>
+    <div class="form-group"><div class="form-label">Photo du patient</div>
+      <div style="border:2px dashed var(--gray-200);border-radius:8px;padding:16px;text-align:center;color:var(--gray);font-size:13px">📷 Capturer la photo (webcam)<br><button class="btn-sm btn-outline" style="margin-top:8px">📁 Importer</button></div>
+    </div>
+    <button class="btn-sm btn-blue w-full" onclick="alert('Patient admis ! N° CLIN-2025-00007 généré.\n\nDossier créé, photo enregistrée, carte de patient imprimée.')">✓ Créer le dossier patient</button>
+  </div>
+</div>`;}
+
+function renderDossier(){return `
+<div class="two-col">
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 Mon dossier médical</div></div>
+      <div class="card-body">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="patient-avatar">M</div>
+          <div><div class="patient-name">Mohamed Ben Ali</div><div class="patient-meta">45 ans • Masculin • Groupe A+</div><div class="patient-meta">N° CLIN-2025-00001</div></div>
+        </div>
+        <div class="vitals-grid">
+          <div class="vital-card"><div class="vital-icon">🩸</div><div class="vital-value">8.2</div><div class="vital-label">Glycémie (mmol/L)</div><div class="vital-status" style="color:var(--red)">Élevée</div></div>
+          <div class="vital-card"><div class="vital-icon">❤️</div><div class="vital-value">135/85</div><div class="vital-label">Tension (mmHg)</div><div class="vital-status" style="color:var(--amber)">Modérée</div></div>
+          <div class="vital-card"><div class="vital-icon">⚖️</div><div class="vital-value">82 kg</div><div class="vital-label">Poids</div><div class="vital-status" style="color:var(--green)">Stable</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📜 Historique médical</div></div>
+      <ul class="timeline" style="padding:16px">
+        <li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">Consultation — Dr. Ali Hamdi</div><div class="timeline-meta">10/05/2025 • Contrôle Diabète T2 • Metformine ajusté</div></div></li>
+        <li class="timeline-item"><div class="timeline-dot green"></div><div class="timeline-content"><div class="timeline-title">Résultats labo</div><div class="timeline-meta">10/05/2025 • Glycémie 8.2 mmol/L — HbA1c demandé</div></div></li>
+        <li class="timeline-item"><div class="timeline-dot amber"></div><div class="timeline-content"><div class="timeline-title">Consultation — Dr. Ali Hamdi</div><div class="timeline-meta">10/02/2025 • Suivi trimestriel • HbA1c 7.8%</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">💊 Mes traitements</div></div>
+      <table><tr><th>Médicament</th><th>Posologie</th></tr>
+      <tr><td><strong>Metformine 500mg</strong></td><td>1cp matin + soir</td></tr>
+      <tr><td><strong>Amlodipine 5mg</strong></td><td>1cp matin</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🤖 Mon assistant IA</div></div>
+      <div class="card-body">
+        <div class="ai-message">Pensez à prendre votre Metformine ce soir. Votre prochain RDV : mardi 13 mai. Votre glycémie est légèrement élevée — évitez les sucres rapides.</div>
+        <div class="ai-input-area" style="margin-top:8px">
+          <input class="ai-input" placeholder="Posez une question à votre assistant..."/>
+          <button class="ai-submit" onclick="alert('Fonctionnalité IA patient disponible avec la clé API.')">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;}
+
+function renderResultats(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🧪 Mes résultats d'analyses</div></div>
+  <table>
+    <tr><th>Examen</th><th>Résultat</th><th>Normal ?</th><th>Date</th><th>Télécharger</th></tr>
+    ${LAB_RESULTS.filter(r=>r.patient==='Mohamed Ben Ali').map(r=>`<tr>
+      <td>${r.exam}</td>
+      <td><strong>${r.result}</strong> <span style="font-size:11px;color:var(--gray)">(réf: ${r.ref})</span></td>
+      <td><span class="badge ${r.status==='normal'?'badge-green':'badge-red'}">${r.status==='normal'?'✓ Normal':'⚠️ Anormal'}</span></td>
+      <td>${r.date}</td>
+      <td><button class="btn-sm btn-outline" onclick="alert('PDF téléchargé.')">📄 PDF</button></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderOrdonnances(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">💊 Mes ordonnances</div></div>
+  <table>
+    <tr><th>Date</th><th>Médecin</th><th>Médicaments</th><th>Validité</th><th>Actions</th></tr>
+    <tr><td>10/05/2025</td><td>Dr. Ali Hamdi</td><td>Metformine 500mg ×60, Amlodipine 5mg ×30</td><td><span class="badge badge-green">Valide jusqu'au 10/06</span></td><td><div class="action-btns"><button class="btn-sm btn-outline" onclick="alert('PDF téléchargé.')">📄 PDF</button><button class="btn-sm btn-blue" onclick="alert('Demande de renouvellement envoyée au Dr. Ali Hamdi.')">🔄 Renouveler</button></div></td></tr>
+    <tr><td>10/02/2025</td><td>Dr. Ali Hamdi</td><td>Metformine 500mg ×60</td><td><span class="badge badge-red">Expirée</span></td><td><button class="btn-sm btn-outline" onclick="alert('PDF téléchargé.')">📄 PDF</button></td></tr>
+  </table>
+</div>`;}
+
+function renderMessages(){return `
+<div style="display:flex;height:500px;border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;background:#fff">
+  <div style="width:250px;border-right:1px solid var(--gray-200);overflow-y:auto">
+    <div style="padding:12px;border-bottom:1px solid var(--gray-200);font-weight:600;font-size:14px">Conversations</div>
+    ${[{name:'Dr. Ali Hamdi',msg:'Votre prochain RDV est...',time:'10:23',unread:1},{name:'Dr. Leila Ben',msg:'Résultats bilan reçus',time:'Hier'},{name:'Pharmacie',msg:'Votre ordonnance est prête',time:'09/05'}].map((c,i)=>`
+    <div class="flex items-center gap-2" style="padding:12px;cursor:pointer;background:${i===0?'var(--blue-light)':'#fff'};border-bottom:1px solid var(--gray-200)" onclick="this.style.background='var(--blue-light)'">
+      <div class="user-avatar" style="width:34px;height:34px;font-size:12px">${c.name[4]}</div>
+      <div style="flex:1;overflow:hidden">
+        <div style="font-size:13px;font-weight:600">${c.name}</div>
+        <div style="font-size:11px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.msg}</div>
+      </div>
+      <div style="text-align:right"><div style="font-size:10px;color:var(--gray)">${c.time}</div>${c.unread?`<span class="badge badge-blue" style="font-size:10px">${c.unread}</span>`:''}</div>
+    </div>`).join('')}
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--gray-200);font-weight:600">Dr. Ali Hamdi — Médecine générale</div>
+    <div style="flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+      <div style="max-width:70%;background:var(--gray-light);border-radius:10px;padding:10px 12px;font-size:13px;align-self:flex-start"><strong>Dr. Ali Hamdi</strong><br>Bonjour Mohamed, vos résultats de glycémie sont légèrement élevés. Je vous recommande d'ajuster votre régime alimentaire.<br><span style="font-size:11px;color:var(--gray)">09:45</span></div>
+      <div style="max-width:70%;background:var(--blue);border-radius:10px;padding:10px 12px;font-size:13px;color:#fff;align-self:flex-end">Merci docteur, je ferai attention. Est-ce que je dois augmenter la dose de Metformine ?<br><span style="font-size:11px;color:rgba(255,255,255,0.7)">10:12</span></div>
+      <div style="max-width:70%;background:var(--gray-light);border-radius:10px;padding:10px 12px;font-size:13px;align-self:flex-start"><strong>Dr. Ali Hamdi</strong><br>Votre prochain RDV est mardi 13 mai. Nous discuterons du traitement en consultation.<br><span style="font-size:11px;color:var(--gray)">10:23</span></div>
+    </div>
+    <div style="padding:12px;border-top:1px solid var(--gray-200);display:flex;gap:8px">
+      <input style="flex:1" placeholder="Écrire un message..." id="msg-input"/>
+      <button class="btn-sm btn-blue" onclick="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+</div>`;}
+
+function sendMessage(){
+  const val=document.getElementById('msg-input')?.value?.trim();
+  if(val) alert('Message envoyé au Dr. Ali Hamdi. Il sera notifié par email.');
+}
+
+function renderHospitaux(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Planning de visite — IA</div></div>
+  <div class="ai-message"><strong>Patient lit 5 (Fatma Trabelsi) : priorité haute</strong> — douleur thoracique signalée ce matin. À voir en premier. <strong>Patient lit 8 (Hedi Bouzid) : urgent</strong> — Troponine critique non encore évaluée. <strong>Lits 12 et 18 : stables</strong>, visites avant 14h.</div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">🛏️ Patients hospitalisés — Dr. Ali Hamdi</div></div>
+  <table>
+    <tr><th>Lit</th><th>Patient</th><th>Diagnostic</th><th>Jours</th><th>Urgence IA</th><th>Dernière visite</th><th>Actions</th></tr>
+    <tr><td>Lit 5</td><td><strong>Fatma Trabelsi</strong></td><td>Pneumonie</td><td>2j</td><td><span class="badge badge-red">⚡ Haute</span></td><td>Hier 16h</td><td><button class="btn-sm btn-blue" onclick="showBedInfo(5)">📋 Voir</button></td></tr>
+    <tr><td>Lit 8</td><td><strong>Hedi Bouzid</strong></td><td>Suspicion SCA</td><td>1j</td><td><span class="badge badge-red">🚨 Urgent</span></td><td>Ce matin 08h</td><td><button class="btn-sm btn-blue">📋 Voir</button></td></tr>
+    <tr><td>Lit 12</td><td><strong>Karim Mansour</strong></td><td>HTA décompensée</td><td>4j</td><td><span class="badge badge-green">✓ Stable</span></td><td>Hier 14h</td><td><button class="btn-sm btn-blue">📋 Voir</button></td></tr>
+    <tr><td>Lit 18</td><td><strong>Sonia Bouaziz</strong></td><td>Post-opératoire</td><td>3j</td><td><span class="badge badge-green">✓ Stable</span></td><td>Ce matin 09h</td><td><button class="btn-sm btn-blue">📋 Voir</button></td></tr>
+  </table>
+</div>`;}
+
+function renderSoins(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Soins du jour — Programme IA infirmier</div></div>
+  <div class="ai-message">À 10h00 : prise de constantes Mme Trabelsi (lit 5). À 12h00 : administration insuline lits 8, 12, 18. À 14h00 : pansement lit 12. <strong>Attention : Mme Diallo (lit 105), glycémie post-prandiale avant 11h00.</strong></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">✅ Liste des soins</div></div>
+  <table>
+    <tr><th>Heure</th><th>Patient</th><th>Soin</th><th>Priorité</th><th>Statut</th><th>Action</th></tr>
+    ${[{h:'08:30',p:'Tous (lits 101-108)',s:'Constantes matinales',pr:'Normal',done:true},{h:'10:00',p:'Fatma Trabelsi (lit 5)',s:'Prise de constantes + température',pr:'Haute',done:false},{h:'10:30',p:'Karim Mansour (lit 12)',s:'Pansement plaie opératoire',pr:'Normal',done:false},{h:'12:00',p:'Hedi Bouzid (lit 8)',s:'Insuline Novorapid 6UI SC',pr:'Urgence',done:false},{h:'14:00',p:'Sonia Bouaziz (lit 18)',s:'Insuline + constantes',pr:'Normal',done:false},{h:'17:00',p:'Tous',s:'Constantes du soir',pr:'Normal',done:false}].map(s=>`<tr>
+      <td><strong>${s.h}</strong></td>
+      <td>${s.p}</td>
+      <td>${s.s}</td>
+      <td><span class="badge ${s.pr==='Urgence'?'badge-red':s.pr==='Haute'?'badge-amber':'badge-blue'}">${s.pr}</span></td>
+      <td>${s.done?'<span class="badge badge-green">✓ Effectué</span>':'<span class="badge badge-gray">En attente</span>'}</td>
+      <td>${!s.done?`<button class="btn-sm btn-green" onclick="this.closest('tr').querySelector('.badge-gray').className='badge badge-green';this.textContent='✓';this.disabled=true;this.style.background='var(--gray)'">✓ Fait</button>`:''}</td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderConstantes(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">💓 Saisie des constantes vitales</div></div>
+  <div class="card-body">
+    <div class="form-group"><div class="form-label">Patient</div><select><option>Fatma Trabelsi (Lit 5)</option><option>Hedi Bouzid (Lit 8)</option><option>Karim Mansour (Lit 12)</option></select></div>
+    <div class="vitals-grid">
+      <div class="vital-card"><div class="vital-icon">❤️</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="TA" value="135/85"/><div class="vital-label">Tension (mmHg)</div></div>
+      <div class="vital-card"><div class="vital-icon">💓</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="bpm" value="94"/><div class="vital-label">Pouls (bpm)</div></div>
+      <div class="vital-card"><div class="vital-icon">🌡️</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="°C" value="38.5"/><div class="vital-label">Température (°C)</div></div>
+      <div class="vital-card"><div class="vital-icon">💨</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="%" value="95"/><div class="vital-label">SpO2 (%)</div></div>
+      <div class="vital-card"><div class="vital-icon">🩸</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="mmol/L" value=""/><div class="vital-label">Glycémie</div></div>
+      <div class="vital-card"><div class="vital-icon">⚖️</div><input style="border:none;text-align:center;font-size:18px;font-weight:700;color:var(--blue);width:100%;padding:0" placeholder="kg" value="68"/><div class="vital-label">Poids (kg)</div></div>
+    </div>
+    <div class="alert alert-red" style="margin-top:12px"><span class="alert-icon">🚨</span><div><strong>IA détecte :</strong> Température élevée (38.5°C) + SpO2 basse (95%). Médecin référent notifié automatiquement.</div></div>
+    <button class="btn-sm btn-blue w-full" style="margin-top:12px" onclick="alert('Constantes enregistrées. Médecin notifié de la température élevée et SpO2.')">✓ Enregistrer les constantes</button>
+  </div>
+</div>`;}
+
+function renderValidation(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">✅ File de validation biologique</div></div>
+  ${LAB_RESULTS.filter(r=>!r.validated).map(r=>`
+  <div style="padding:14px 16px;border-bottom:1px solid var(--gray-200)">
+    <div class="flex items-center justify-between mb-2">
+      <div><strong>${r.patient}</strong> — ${r.exam}</div>
+      <span class="badge ${r.status==='critique'?'badge-red':'badge-amber'}">${r.status}</span>
+    </div>
+    <div style="font-size:13px;color:var(--gray-800)">Résultat : <strong>${r.result}</strong> | Norme : ${r.ref}</div>
+    <div class="action-btns" style="margin-top:8px">
+      <button class="btn-sm btn-green" onclick="alert('Résultat validé. Médecin et patient notifiés.')">✓ Valider</button>
+      <button class="btn-sm btn-red" onclick="alert('Résultat rejeté. Analyste notifié pour correction.')">✕ Rejeter</button>
+    </div>
+  </div>`).join('')}
+</div>`;}
+
+function renderUpload(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">📤 Upload Images & Comptes Rendus</div></div>
+  <div class="card-body">
+    <div class="form-group"><div class="form-label">Examen concerné</div><select><option>Fatma Trabelsi — Scanner thoraco-abdominal (URGENT)</option><option>Hedi Bouzid — ECG + Echo cardiaque</option></select></div>
+    <div style="border:3px dashed var(--blue);border-radius:10px;padding:24px;text-align:center;background:var(--blue-light);cursor:pointer" onclick="alert('Sélecteur de fichier DICOM')">
+      <div style="font-size:32px">📁</div>
+      <div style="font-weight:600;color:var(--blue);margin-top:8px">Déposer les images ici</div>
+      <div style="font-size:12px;color:var(--gray);margin-top:4px">DICOM (.dcm), JPEG, PNG — Max 50 MB</div>
+    </div>
+    <div class="form-group" style="margin-top:12px"><div class="form-label">Compte rendu radiologique</div><textarea rows="5" style="resize:none" placeholder="Rédigez le compte rendu...">Scanner thoraco-abdominal : Opacité parenchymateuse au niveau du lobe inférieur droit compatible avec une pneumopathie bactérienne. Pas d'épanchement pleural. Foie et rate sans anomalie.</textarea></div>
+    <div class="form-group"><div class="form-label">Conclusion</div><input value="Pneumopathie bactérienne LID. Traitement antibiotique en cours approprié."/></div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:12px"><input type="checkbox" checked/> Analyse IA automatique des images</label>
+    <button class="btn-sm btn-blue w-full" onclick="alert('Images uploadées. Analyse IA en cours.\nCompte rendu signé électroniquement.\nMédecin prescripteur notifié.')">✓ Soumettre le compte rendu</button>
+  </div>
+</div>`;}
+
+function renderCommandes(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🛒 Commandes fournisseurs</div><button class="btn-sm btn-blue" onclick="showModal('Nouvelle commande',commandeForm())">+ Nouvelle commande</button></div>
+  <table>
+    <tr><th>Médicament</th><th>Quantité</th><th>Fournisseur</th><th>Date commande</th><th>Statut</th></tr>
+    <tr><td>Amoxicilline 1g</td><td>200 boîtes</td><td>Pharma-Med</td><td>10/05/2025</td><td><span class="badge badge-amber">En transit</span></td></tr>
+    <tr><td>Metformine 500mg</td><td>100 boîtes</td><td>Medis-TN</td><td>05/05/2025</td><td><span class="badge badge-green">Livré</span></td></tr>
+  </table>
+</div>`;}
+
+function commandeForm(){return `
+  <div class="form-group"><div class="form-label">Médicament</div><select><option>Amoxicilline 1g</option><option>Amlodipine 5mg</option></select></div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Quantité</div><input type="number" value="100"/></div>
+    <div class="form-group"><div class="form-label">Fournisseur</div><select><option>Pharma-Med</option><option>Medis-TN</option></select></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Commande envoyée.')">✓ Commander</button>
+  </div>`;}
+
+function renderEncaissements(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">💳 Saisie encaissements</div></div>
+  <div class="card-body">
+    <div class="form-group"><div class="form-label">Facture</div><select><option>FAC-2025-002 — Fatma Trabelsi — 900 DT restants</option><option>FAC-2025-003 — Karim Mansour — 150 DT</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Mode</div><select><option>Espèces</option><option>Carte bancaire</option><option>CNAM</option><option>Virement</option></select></div>
+      <div class="form-group"><div class="form-label">Montant</div><input type="number" placeholder="0"/></div>
+    </div>
+    <button class="btn-sm btn-green w-full" onclick="alert('Paiement enregistré. Reçu généré.')">✓ Enregistrer le paiement</button>
+  </div>
+</div>`;}
+
+function renderRapports(){return `
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Chiffre d'affaires mai</div><div class="stat-value">56 700 DT</div><div class="stat-trend trend-up">▲ +12%</div></div>
+  <div class="stat-card"><div class="stat-label">Charges</div><div class="stat-value">38 200 DT</div></div>
+  <div class="stat-card"><div class="stat-label">Résultat</div><div class="stat-value" style="color:var(--green)">18 500 DT</div></div>
+  <div class="stat-card"><div class="stat-label">Taux recouvrement</div><div class="stat-value">87%</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">📊 Rapport mensuel</div><div class="flex gap-2"><button class="btn-sm btn-outline" onclick="alert('Export Excel en cours...')">📊 Excel</button><button class="btn-sm btn-blue" onclick="alert('PDF généré.')">📄 PDF</button></div></div>
+  <div class="card-body">
+    <div class="bar-chart" id="fin-bar"></div>
+    <div class="bar-labels" id="fin-labels"></div>
+  </div>
+</div>`;}
+
+function renderMutuelles(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🏦 Gestion tiers payant</div></div>
+  <table>
+    <tr><th>Organisme</th><th>Taux prise en charge</th><th>Plafond annuel</th><th>Solde à recouvrir</th><th>Statut</th></tr>
+    <tr><td><strong>CNAM</strong></td><td>80%</td><td>5 000 DT</td><td>2 400 DT</td><td><span class="badge badge-amber">Relance envoyée</span></td></tr>
+    <tr><td><strong>Groupama</strong></td><td>100%</td><td>10 000 DT</td><td>1 800 DT</td><td><span class="badge badge-green">En règlement</span></td></tr>
+    <tr><td><strong>Star</strong></td><td>75%</td><td>3 000 DT</td><td>450 DT</td><td><span class="badge badge-green">À jour</span></td></tr>
+  </table>
+</div>`;}
+
+function renderClinique(){return `
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Patients enregistrés</div><div class="stat-value">1 247</div></div>
+  <div class="stat-card"><div class="stat-label">Personnel</div><div class="stat-value">48</div></div>
+  <div class="stat-card"><div class="stat-label">Services actifs</div><div class="stat-value">8</div></div>
+  <div class="stat-card"><div class="stat-label">Uptime système</div><div class="stat-value">99.8%</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">🏥 Services de la clinique</div></div>
+  <table>
+    <tr><th>Service</th><th>Chef de service</th><th>Personnel</th><th>Lits</th><th>Statut</th></tr>
+    ${[['Médecine générale','Dr. Ali Hamdi','8','10'],['Cardiologie','Dr. Leila Ben Youssef','5','6'],['Radiologie','Dr. Omar Ben Slama','3','—'],['Laboratoire','—','4','—'],['Pharmacie','Sonia Meddeb','3','—'],['Soins intensifs','—','6','8']].map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td><span class="badge badge-green">Actif</span></td></tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderUsers(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">👥 Utilisateurs du système</div><button class="btn-sm btn-blue" onclick="showModal('Nouvel utilisateur',userForm())">+ Créer utilisateur</button></div>
+  <table>
+    <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Dernière connexion</th><th>Statut</th><th>Actions</th></tr>
+    ${ROLES.map(r=>`<tr>
+      <td><strong>${ROLE_CONFIG[r.id]?.name||r.label}</strong></td>
+      <td>${r.email}</td>
+      <td><span class="badge badge-blue">${r.label}</span></td>
+      <td>Aujourd'hui</td>
+      <td><span class="badge badge-green">Actif</span></td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-outline" onclick="alert('Mot de passe réinitialisé. Email envoyé.')">🔑 Reset</button>
+        ${r.id!=='superadmin'?`<button class="btn-sm btn-red" onclick="alert('Compte désactivé.')">🚫 Désactiver</button>`:''}
+      </div></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function userForm(){return `
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Prénom</div><input placeholder="Mohamed"/></div>
+    <div class="form-group"><div class="form-label">Nom</div><input placeholder="Ben Ali"/></div>
+  </div>
+  <div class="form-group"><div class="form-label">Email</div><input placeholder="prenom.nom@clinique.tn"/></div>
+  <div class="form-group"><div class="form-label">Rôle</div><select><option>Médecin</option><option>Infirmier(e)</option><option>Laborantin</option><option>Radiologue</option><option>Pharmacien(ne)</option><option>Comptable</option><option>Réceptionniste</option></select></div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal();alert('Utilisateur créé. Email de bienvenue avec mot de passe temporaire envoyé.')">✓ Créer</button>
+  </div>`;}
+
+function renderAudit(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">🔍 Journal d'audit (AuditLog)</div><button class="btn-sm btn-outline" onclick="alert('Export CSV en cours...')">📤 Exporter CSV</button></div>
+  <table>
+    <tr><th>Horodatage</th><th>Utilisateur</th><th>Action</th><th>Cible</th><th>IP</th></tr>
+    ${[
+      {ts:'10/05 10:45',u:'Dr. Ali Hamdi',a:'CREATE',t:'Consultation CLIN-2025-00001',ip:'192.168.1.12'},
+      {ts:'10/05 10:30',u:'Rania Ferchichi',a:'UPDATE',t:'Constantes Lit 5',ip:'192.168.1.15'},
+      {ts:'10/05 10:12',u:'Tarek Gammoudi',a:'READ',t:'Résultat labo LAB-456',ip:'192.168.1.20'},
+      {ts:'10/05 09:55',u:'Sonia Meddeb',a:'DELETE',t:'Lot périmé IBU-2024-08',ip:'192.168.1.22'},
+      {ts:'10/05 09:30',u:'Hela Réception',a:'CREATE',t:'Patient CLIN-2025-00006',ip:'192.168.1.8'},
+    ].map(l=>`<tr>
+      <td style="font-size:12px">${l.ts}</td>
+      <td>${l.u}</td>
+      <td><span class="badge ${l.a==='CREATE'?'badge-green':l.a==='UPDATE'?'badge-blue':l.a==='DELETE'?'badge-red':'badge-gray'}">${l.a}</span></td>
+      <td style="font-size:12px">${l.t}</td>
+      <td style="font-size:12px;font-family:monospace">${l.ip}</td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderAnalytics(){return `
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Consultations / mois</div><div class="stat-value">1 340</div><div class="stat-trend trend-up">▲ +8%</div></div>
+  <div class="stat-card"><div class="stat-label">Taux hospitalisation</div><div class="stat-value">12.4%</div></div>
+  <div class="stat-card"><div class="stat-label">NPS patients</div><div class="stat-value">82/100</div><div class="stat-trend trend-up">▲ +5 pts</div></div>
+  <div class="stat-card"><div class="stat-label">Durée moy. séjour</div><div class="stat-value">3.2j</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">📈 Top diagnostics ce mois</div></div>
+  <table><tr><th>Diagnostic</th><th>CIM-10</th><th>Cas</th><th>%</th></tr>
+  ${[['Diabète T2','E11',187,'14%'],['HTA essentielle','I10',156,'12%'],['Rhinopharyngite','J06',134,'10%'],['Lombalgie','M54',98,'7%'],['Dépression','F32',76,'6%']].map(d=>`<tr><td>${d[0]}</td><td><span class="badge badge-gray">${d[1]}</span></td><td>${d[2]}</td><td>${d[3]}</td></tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderMedoc(){return `
+<div class="ai-panel">
+  <div class="ai-header"><div class="ai-icon">🤖</div><div class="ai-title">Programme de médication — IA infirmier</div></div>
+  <div class="ai-message">À 12h00 : <strong>4 patients</strong> nécessitent une injection d'insuline. Vérifiez la glycémie avant administration (seuil &lt;4 mmol/L = ne pas injecter).</div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">💊 Administrations à effectuer</div></div>
+  <table>
+    <tr><th>Heure</th><th>Patient</th><th>Médicament</th><th>Dose</th><th>Voie</th><th>Confirmation</th></tr>
+    ${[{h:'12:00',p:'Fatma Trabelsi (Lit 5)',m:'Amoxicilline 1g',d:'1g',v:'IV perfusion'},{h:'12:00',p:'Hedi Bouzid (Lit 8)',m:'Aspirine 100mg',d:'100mg',v:'PO'},{h:'14:00',p:'Karim Mansour (Lit 12)',m:'Ramipril 5mg',d:'5mg',v:'PO'},{h:'18:00',p:'Sonia Bouaziz (Lit 18)',m:'Paracétamol 1g',d:'1g',v:'IV'}].map(m=>`<tr>
+      <td><strong>${m.h}</strong></td><td>${m.p}</td><td>${m.m}</td><td>${m.d}</td><td>${m.v}</td>
+      <td><button class="btn-sm btn-green" onclick="this.textContent='✓ Fait';this.disabled=true;this.style.background='var(--gray)'">Confirmer</button></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderRapportReleve(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">📊 Rapport de relève — 10 mai 2025, 16h00</div></div>
+  <div class="card-body">
+    <div class="form-group"><div class="form-label">Résumé de la journée</div><textarea rows="4" style="resize:none">14 patients pris en charge. 2 sorties préparées. 1 admission nouvelle (Lit 7). Incident : chute Mme Bouaziz à 14h30 — soignée sur place, médecin informé. Stock de compresses à renouveler.</textarea></div>
+    <div class="form-group"><div class="form-label">Transmissions spéciales</div><textarea rows="3" style="resize:none">Hedi Bouzid (Lit 8) : surveillance accrue troponine. Résultat attendu ce soir. Fatma Trabelsi (Lit 5) : fièvre persistante, antibiothérapie à surveiller.</textarea></div>
+    <button class="btn-sm btn-blue w-full" onclick="alert('Rapport transmis à l\'équipe de nuit. Tous les infirmiers notifiés.')">✓ Transmettre à l'équipe de nuit</button>
+  </div>
+</div>`;}
+
+function renderBackup(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">💾 Gestion des sauvegardes</div><button class="btn-sm btn-blue" onclick="alert('Sauvegarde manuelle lancée. Durée estimée : 4 minutes.')">▶ Sauvegarde manuelle</button></div>
+  <table>
+    <tr><th>Date</th><th>Type</th><th>Taille</th><th>Statut</th><th>Action</th></tr>
+    ${[{d:'10/05/2025 02:00',t:'Automatique',s:'2.4 GB',ok:true},{d:'09/05/2025 02:00',t:'Automatique',s:'2.3 GB',ok:true},{d:'08/05/2025 02:00',t:'Automatique',s:'2.3 GB',ok:true},{d:'07/05/2025 14:30',t:'Manuelle',s:'2.2 GB',ok:true}].map(b=>`<tr>
+      <td>${b.d}</td><td>${b.t}</td><td>${b.s}</td>
+      <td><span class="badge badge-green">✓ OK</span></td>
+      <td><button class="btn-sm btn-outline" onclick="alert('Restauration en cours...')">🔄 Restaurer</button></td>
+    </tr>`).join('')}
+  </table>
+</div>`;}
+
+function renderCatalogue(){return `
+<div class="card">
+  <div class="card-header"><div class="card-title">📚 Catalogue des examens biologiques</div><button class="btn-sm btn-blue" onclick="showModal('Nouvel examen',examForm())">+ Ajouter examen</button></div>
+  <table>
+    <tr><th>Examen</th><th>Catégorie</th><th>Tube</th><th>Délai</th><th>Prix (DT)</th></tr>
+    ${[['Glycémie à jeun','Biochimie','Tube sec','2h','12'],['HbA1c','Hémoglobine','EDTA','4h','35'],['NFS complète','Hématologie','EDTA','2h','25'],['Créatinine','Biochimie','Tube sec','2h','15'],['Troponine I','Cardiologie','Tube sec','1h','60'],['TSH','Hormonologie','Tube sec','4h','40']].map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4]}</td></tr>`).join('')}
+  </table>
+</div>`;}
+
+function examForm(){return `
+  <div class="form-group"><div class="form-label">Nom de l'examen</div><input placeholder="Glycémie à jeun"/></div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Catégorie</div><select><option>Biochimie</option><option>Hématologie</option><option>Microbiologie</option><option>Hormonologie</option></select></div>
+    <div class="form-group"><div class="form-label">Type de tube</div><select><option>Tube sec</option><option>EDTA</option><option>Citrate</option></select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><div class="form-label">Délai de rendu</div><input placeholder="2h"/></div>
+    <div class="form-group"><div class="form-label">Prix (DT)</div><input type="number" placeholder="25"/></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button class="btn-sm btn-blue" onclick="closeModal()">✓ Ajouter</button>
+  </div>`;}
+
+function renderDefault(){return `<div class="card"><div class="card-body"><p style="color:var(--gray)">Page en cours de développement.</p></div></div>`;}
+
+// ===== MINI CALENDAR =====
+function renderMiniCalendar(){
+  const days=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  const cells=[];
+  for(let i=0;i<2;i++)cells.push('<div class="cal-day empty"></div>');
+  for(let i=1;i<=31;i++){
+    const isToday=i===10;
+    const hasAppt=[2,5,8,10,13,15,20,22,27].includes(i);
+    cells.push(`<div class="cal-day${isToday?' today':hasAppt?' has-appt':''}">${i}</div>`);
+  }
+  return `<div class="mini-cal">
+    <div class="cal-header"><button class="cal-btn">◀</button>Mai 2025<button class="cal-btn">▶</button></div>
+    <div class="cal-grid">${days.map(d=>`<div class="cal-day-name">${d}</div>`).join('')}${cells.join('')}</div>
+  </div>`;}
+
+// ===== CHARTS =====
+function drawBarChart(elId,labelsId,data,labels,color='var(--blue)'){
+  const el=document.getElementById(elId);
+  const lEl=document.getElementById(labelsId);
+  if(!el||!lEl)return;
+  const max=Math.max(...data);
+  el.innerHTML=data.map((v,i)=>`<div class="bar" style="height:${Math.round(v/max*100)}%;background:${color}" data-val="${v}"></div>`).join('');
+  lEl.innerHTML=labels.map(l=>`<div class="bar-label">${l}</div>`).join('');
+}
+function initCharts(){
+  setTimeout(()=>{
+    drawBarChart('main-bar-chart','main-bar-labels',[38,45,42,51,48,45,52],['Lun','Mar','Mer','Jeu','Ven','Sam','Dim']);
+    drawBarChart('fin-bar','fin-labels',[42000,45000,51000,48000,53000],['Jan','Fév','Mar','Avr','Mai'],'var(--green)');
+  },100);
+}
+
+// ===== NOTIFICATIONS =====
+function showNotifications(){
+  showModal('🔔 Notifications',`
+    <ul class="notif-list">
+      <li class="notif-item"><div class="notif-avatar" style="background:var(--red-light)">🚨</div><div><div class="notif-text"><strong>Résultat critique :</strong> Troponine I Hedi Bouzid — action requise</div><div class="notif-time">Il y a 23 min</div></div></li>
+      <li class="notif-item"><div class="notif-avatar" style="background:var(--amber-light)">⚠️</div><div><div class="notif-text"><strong>Stock critique :</strong> Amoxicilline 1g (12 unités)</div><div class="notif-time">Ce matin</div></div></li>
+      <li class="notif-item"><div class="notif-avatar" style="background:var(--blue-light)">📅</div><div><div class="notif-text">8 RDV confirmés pour demain</div><div class="notif-time">Il y a 1h</div></div></li>
+      <li class="notif-item"><div class="notif-avatar" style="background:var(--green-light)">✅</div><div><div class="notif-text">Sauvegarde automatique réussie (2.4 GB)</div><div class="notif-time">02:00 aujourd'hui</div></div></li>
+    </ul>
+  `);
+}
+
+// ===== MODAL =====
+function showModal(title,body){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-overlay').classList.add('show');
+  initCharts();
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+
+// ===== INIT =====
+renderRoleButtons();
+</script>
+</body>
+</html>
